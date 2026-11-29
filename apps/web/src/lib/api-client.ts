@@ -36,6 +36,14 @@ export async function requestApi<T>(
   const payload = (await response.json()) as ApiSuccess<T> | ApiFailure;
 
   if (!response.ok || payload.error) {
+    // The advisor lost access to the account on screen: start again from their own account.
+    if (
+      "code" in payload &&
+      payload.code === "advisor_access_revoked" &&
+      typeof window !== "undefined"
+    ) {
+      window.location.assign("/dashboard");
+    }
     const responseMessage = "message" in payload ? payload.message : undefined;
     const details: ApiErrorDetails = {
       code: "code" in payload ? payload.code : undefined,

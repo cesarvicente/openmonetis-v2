@@ -6,9 +6,13 @@ export const settingsTabs = [
   "security",
   "companion",
   "api",
+  "advisors",
   "danger-zone",
 ] as const;
 export type SettingsTab = (typeof settingsTabs)[number];
+
+/** Tabs about the account's data; the others belong to the signed-in person. */
+export const advisorSettingsTabs: readonly SettingsTab[] = ["preferences", "due-date-rules"];
 type SettingsSearch = { tab?: SettingsTab };
 
 export function validateSettingsSearch(search: Record<string, unknown>): SettingsSearch {

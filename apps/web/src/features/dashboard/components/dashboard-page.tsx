@@ -6,8 +6,8 @@ import { Navbar } from "@/components/navigation/navbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { accountsQueryOptions } from "@/features/accounts/accounts.queries";
+import { useActiveAccount } from "@/features/advisors/useActiveAccount";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { authClient } from "@/lib/auth-client";
 import { dashboardMetricsQueryOptions } from "../dashboard.queries";
 import { DashboardCustomizer } from "./dashboard-customizer";
 import {
@@ -27,7 +27,7 @@ export function DashboardPage({
   onPeriodChange: (period: string) => void;
   period: string;
 }) {
-  const session = authClient.useSession();
+  const { user } = useActiveAccount();
   const accountsQuery = useQuery(accountsQueryOptions());
   const metricsQuery = useQuery(dashboardMetricsQueryOptions(period));
   const isMobile = useIsMobile();
@@ -40,13 +40,13 @@ export function DashboardPage({
         <div className="app-page project-container relative z-10 max-md:gap-5 max-md:py-4">
           <div className="flex items-center justify-between gap-3 md:hidden">
             <div className="min-w-0 flex-1">
-              <DashboardWelcome compactName name={session.data?.user.name} />
+              <DashboardWelcome compactName name={user?.name} />
             </div>
             <DashboardCustomizer />
           </div>
 
           <div className="hidden gap-6 md:flex lg:flex-row lg:items-center lg:justify-between">
-            <DashboardWelcome name={session.data?.user.name} />
+            <DashboardWelcome name={user?.name} />
             <div className="flex w-full items-center gap-1 lg:w-auto">
               <div className="min-w-0 flex-1">
                 <DashboardQuickActions period={period} />

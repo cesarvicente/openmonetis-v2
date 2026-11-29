@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./accounts": "./src/accounts.ts",
+    "./advisors": "./src/advisors.ts",
     "./auth": "./src/auth.ts",
     "./auth-config": "./src/auth-config.ts",
     "./cards": "./src/cards.ts",

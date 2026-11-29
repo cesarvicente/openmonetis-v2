@@ -1092,6 +1092,29 @@ export const signupAllowlist = pgTable(
   ],
 );
 
+// An advisor manages the client's whole account from their own session, without the client's login.
+export const advisorLinks = pgTable(
+  "advisor_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    advisorUserId: uuid("advisor_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    clientUserId: uuid("client_user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("advisor_links_advisor_client_unique").on(table.advisorUserId, table.clientUserId),
+    index("advisor_links_client_user_id_idx").on(table.clientUserId),
+    check(
+      "advisor_links_distinct_users_check",
+      sql`${table.advisorUserId} <> ${table.clientUserId}`,
+    ),
+  ],
+);
+
 export const deviceTokens = pgTable(
   "device_tokens",
   {

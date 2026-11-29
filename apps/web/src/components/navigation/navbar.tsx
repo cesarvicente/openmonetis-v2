@@ -9,6 +9,9 @@ import { usePrivacyMode } from "@/components/privacy-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { switchAdvisorAccount } from "@/features/advisors/advisors.api";
+import { AdvisorModeBanner } from "@/features/advisors/components/advisor-mode-banner";
+import { useActiveAccount } from "@/features/advisors/useActiveAccount";
 import { NotificationPanel } from "@/features/notifications/components/notification-panel";
 import { ReleaseNotice } from "@/features/releases/components/release-notice";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -27,8 +30,7 @@ export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const session = authClient.useSession();
-  const user = session.data?.user;
+  const { activeClient, user } = useActiveAccount();
   const { isPrivacyModeEnabled, togglePrivacyMode } = usePrivacyMode();
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
@@ -40,6 +42,7 @@ export function Navbar() {
 
   async function handleSignOut() {
     try {
+      if (activeClient) await switchAdvisorAccount(null).catch(() => undefined);
       const result = await authClient.signOut();
 
       if (result.error) {
@@ -180,6 +183,7 @@ export function Navbar() {
         setMobileNavigationOpen={setMobileNavigationOpen}
       />
       <div aria-hidden="true" className="h-16" />
+      <AdvisorModeBanner />
       <ReleaseNotice enabled={Boolean(user)} />
       <CalculatorDialog onOpenChange={setCalculatorOpen} open={calculatorOpen} />
     </>

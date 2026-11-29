@@ -18,6 +18,7 @@ import {
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+import { AccountSwitcherItems } from "@/features/advisors/components/account-switcher-items";
 import { ReleaseMenuItems } from "@/features/releases/components/release-menu-items";
 
 import type { authClient } from "@/lib/auth-client";
@@ -80,6 +81,7 @@ export function UserNavigationMenu({
             <span className="truncate text-muted-foreground text-xs">{user?.email}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        <AccountSwitcherItems />
         <ReleaseMenuItems enabled={Boolean(user)} />
         {isAdminRole(user?.role) ? (
           <>

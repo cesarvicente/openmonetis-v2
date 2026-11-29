@@ -6,12 +6,13 @@ import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { auth, authConfiguration } from "./auth";
 import { requireAdmin } from "./middlewares/admin";
-import { createRequireAuth, requireSession } from "./middlewares/auth";
+import { createRequireAuth, requireSession, requireWebSession } from "./middlewares/auth";
 import { createRequireDeviceToken } from "./middlewares/device-auth";
 import { errorHandler, notFoundHandler } from "./middlewares/errors";
 import { createReimbursementsSync } from "./middlewares/reimbursements";
 import { createMutationRateLimit, privateCache, securityHeaders } from "./middlewares/security";
 import { accountsRepository } from "./repositories/accounts.repository";
+import { advisorsRepository } from "./repositories/advisors.repository";
 import { apiKeysRepository } from "./repositories/api-keys.repository";
 import { attachmentsRepository } from "./repositories/attachments.repository";
 import { billsRepository } from "./repositories/bills.repository";
@@ -44,6 +45,7 @@ import { settingsRepository } from "./repositories/settings.repository";
 import { signupAllowlistRepository } from "./repositories/signup-allowlist.repository";
 import { tagsRepository } from "./repositories/tags.repository";
 import { createAccountsRoute } from "./routes/accounts";
+import { createAdvisorLinksAdminRoute, createAdvisorsRoute } from "./routes/advisors";
 import { createApiKeysRoute } from "./routes/api-keys";
 import { createAttachmentsRoute } from "./routes/attachments";
 import { createAuthConfigRoute } from "./routes/auth-config";
@@ -78,6 +80,7 @@ import { createSignupAllowlistRoute } from "./routes/signup-allowlist";
 import { createTagsRoute } from "./routes/tags";
 import { createTransactionsRoute } from "./routes/transactions";
 import { createAccountsService } from "./services/accounts.service";
+import { createAdvisorsService } from "./services/advisors.service";
 import { createApiKeysService } from "./services/api-keys.service";
 import { createAttachmentsService } from "./services/attachments.service";
 import { createAuthConfigService } from "./services/auth-config.service";
@@ -284,7 +287,8 @@ const deviceTokensService = createDeviceTokensService(deviceTokensRepository, {
 const deviceTokensRoute = createDeviceTokensRoute(deviceTokensService);
 const apiKeysService = createApiKeysService(apiKeysRepository, { secret: deviceTokenSecret });
 const apiKeysRoute = createApiKeysRoute(apiKeysService);
-const requireAuth = createRequireAuth(apiKeysService);
+const advisorsService = createAdvisorsService(advisorsRepository);
+const requireAuth = createRequireAuth(apiKeysService, advisorsService);
 const companionDeviceRoute = createCompanionDeviceRoute();
 const inboxService = createInboxService(inboxRepository, {
   transactionCreator: transactionsService,
@@ -524,6 +528,19 @@ app.use("/notifications", privateCache);
 app.use("/notifications/*", privateCache);
 app.use("/notifications", requireAuth);
 app.use("/notifications/*", requireAuth);
+for (const path of ["/advisors", "/advisors/*"]) {
+  app.use(path, privateCache);
+  app.use(path, requireAuth);
+  app.use(path, requireWebSession);
+  app.use(
+    path,
+    createMutationRateLimit({
+      windowMs: 60_000,
+      max: 30,
+      key: (context) => `advisors:${context.get("sessionUserId")}`,
+    }),
+  );
+}
 for (const path of ["/admin", "/admin/*"]) {
   app.use(path, privateCache);
   app.use(path, requireAuth);
@@ -673,6 +690,8 @@ app.route("/inbox-rules", inboxRulesRoute);
 app.route("/notifications", notificationsRoute);
 app.route("/releases", releasesRoute);
 app.route("/admin/signup-allowlist", signupAllowlistRoute);
+app.route("/admin/advisor-links", createAdvisorLinksAdminRoute(advisorsService));
+app.route("/advisors", createAdvisorsRoute(advisorsService));
 app.route("/api/inbox", companionInboxRoute);
 
 app.openapi(

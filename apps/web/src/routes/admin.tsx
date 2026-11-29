@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ShieldUser, Users } from "lucide-react";
+import { ShieldUser, UserCog, Users } from "lucide-react";
 import { AdminRoute } from "@/components/auth/admin-route";
 import { Navbar } from "@/components/navigation/navbar";
 import { PageHeader } from "@/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdvisorLinksSettings } from "@/features/advisors/components/advisor-links-settings";
 import { SignupAllowlistSettings } from "@/features/signup-allowlist/components/signup-allowlist-settings";
 
 export const Route = createFileRoute("/admin")({
@@ -19,7 +20,7 @@ function AdminPage() {
         <section className="app-page project-container">
           <PageHeader
             breadcrumbs={[{ label: "Visão geral", href: "/dashboard" }, { label: "Painel admin" }]}
-            description="Gerencie quem pode acessar esta instalação."
+            description="Gerencie quem pode acessar esta instalação e quem é consultor de quem."
             eyebrow="Administração"
             icon={<ShieldUser aria-hidden="true" className="size-5" />}
             title="Painel admin"
@@ -30,9 +31,16 @@ function AdminPage() {
                 <Users aria-hidden="true" />
                 E-mails autorizados
               </TabsTrigger>
+              <TabsTrigger value="advisors">
+                <UserCog aria-hidden="true" />
+                Consultores
+              </TabsTrigger>
             </TabsList>
             <TabsContent className="pt-5" value="signup-allowlist">
               <SignupAllowlistSettings />
+            </TabsContent>
+            <TabsContent className="pt-5" value="advisors">
+              <AdvisorLinksSettings />
             </TabsContent>
           </Tabs>
         </section>
