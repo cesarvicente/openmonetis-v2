@@ -118,6 +118,7 @@ detalhes e as convenções no [`guia de arquitetura`](docs/architecture.md).
 - [`docs/settlements.md`](docs/settlements.md): baixas efetivas, extratos e contas a pagar;
 - [`docs/due-date-rules.md`](docs/due-date-rules.md): calendário compartilhado, ajustes e exceções de vencimento;
 - [`docs/advisors.md`](docs/advisors.md): consultoria e troca entre contas;
+- [`docs/totals.md`](docs/totals.md): o que entra nos totais e o teste que protege essa regra;
 - [`docs/api-keys.md`](docs/api-keys.md): chaves de API para agentes e integrações;
 - [`docs/companion-api.md`](docs/companion-api.md): contrato do Companion;
 - [`docs/device-token-secret.md`](docs/device-token-secret.md): geração e rotação do segredo do Companion;

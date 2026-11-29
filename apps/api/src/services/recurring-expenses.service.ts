@@ -1,3 +1,4 @@
+import { isExcludedFromTotals } from "@openmonetis/domain/accounts";
 import { type CardClosingRule, resolveCardClosingRule } from "@openmonetis/domain/cards";
 import {
   getNextRecurringOccurrenceDate,
@@ -294,7 +295,7 @@ export function createRecurringExpensesService(
       const totals = new Map(projectionPeriods.map((projectionPeriod) => [projectionPeriod, 0]));
 
       for (const rule of rules) {
-        if (rule.status !== "active") continue;
+        if (rule.status !== "active" || isExcludedFromTotals(rule)) continue;
         const startDate = dateString(rule.startDate);
         const endDate = rule.endDate ? dateString(rule.endDate) : null;
         const occurrences = projectRecurringExpenseOccurrences({

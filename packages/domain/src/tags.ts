@@ -1,3 +1,5 @@
+import { isExcludedFromTotals } from "./accounts";
+import { isCountedTransaction } from "./reimbursements";
 import {
   calculateExpenseImpact,
   type TransactionOrigin,
@@ -26,6 +28,12 @@ export type TaggedFinancialEntry = {
   type: TransactionType;
   origin: TransactionOrigin;
   allocation?: { amount: number } | null;
+  /** Paid from an account out of the totals ("fora do saldo total"). */
+  excludeFromBalance?: boolean;
+  /** With the role, money expected from someone else only counts once received or guaranteed. */
+  personRole?: "admin" | "external";
+  isSettled?: boolean | null;
+  isGuaranteed?: boolean;
 };
 export function summarizeTags(tagIds: readonly string[], entries: readonly TaggedFinancialEntry[]) {
   const totals = new Map(tagIds.map((id) => [id, { income: 0, expenses: 0, transfers: 0 }]));
@@ -34,6 +42,15 @@ export function summarizeTags(tagIds: readonly string[], entries: readonly Tagge
     if (seen.has(entry.id)) continue;
     seen.add(entry.id);
     if (
+      isExcludedFromTotals(entry) ||
+      (entry.personRole !== undefined &&
+        !isCountedTransaction({
+          type: entry.type,
+          origin: entry.origin,
+          personRole: entry.personRole,
+          isSettled: entry.isSettled === true,
+          isGuaranteed: entry.isGuaranteed === true,
+        })) ||
       entry.origin === "invoicePayment" ||
       entry.origin === "accountBalanceAdjustment" ||
       entry.origin === "personSettlement"

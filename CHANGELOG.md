@@ -7,7 +7,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+### Corrigido
+
+- **Conta fora do saldo total** e **receita de outra pessoa sem garantia** agora ficam fora de todos os
+  cálculos, com a mesma regra: status de pagamento, condições e formas de pagamento e categorias do
+  painel, orçamentos, tendências por categoria, totais do relatório de parcelas, projeções de
+  recorrências (que também projetavam receitas sem garantia), relatório de etiquetas e painel de cada
+  pessoa. Ocorrências recorrentes seguem a conta em que foram pagas. Veja `docs/totals.md`.
+
 ### Adicionado
+
+- Teste de proteção (`pnpm test:totals-exclusions:integration`, também na CI): lança dados que devem ser
+  ignorados e exige que nenhum total mude; toda rota nova precisa ser classificada como total ou lista.
 
 - **Consultoria:** um consultor gerencia a conta de outra pessoa pela própria sessão e troca de conta
   pelo menu da foto, sem refazer o login. O administrador cria o vínculo no Painel admin; o cliente vê e

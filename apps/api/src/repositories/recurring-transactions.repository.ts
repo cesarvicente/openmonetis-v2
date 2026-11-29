@@ -19,7 +19,12 @@ import {
 import { and, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { RecurringTransactionsRepository } from "../services/recurring-transactions.service";
 import { categoryLabelSql } from "./categories.repository";
-import { recurringOccurrenceOverridesSql } from "./settlements.repository";
+import {
+  excludedFromTotalsSql,
+  recurringOccurrenceAccountExclusionsSql,
+  recurringOccurrenceOverridesSql,
+  requiresSettlementSql,
+} from "./settlements.repository";
 import { readRecurringRuleTagIds, replaceRecurringRuleTags } from "./tags.repository";
 
 // Version boundaries and the user-defined deadline are independent. PostgreSQL LEAST ignores nulls.
@@ -184,6 +189,11 @@ export async function listRecurringRulesForReport(
         "configured_end_date",
       ),
       occurrenceOverrides: recurringOccurrenceOverridesSql,
+      requiresSettlement: requiresSettlementSql(people.role),
+      excludeFromBalance: excludedFromTotalsSql("recurring_transaction_rules").as(
+        "exclude_from_balance",
+      ),
+      occurrenceAccountExclusions: recurringOccurrenceAccountExclusionsSql,
       versionEndDate: recurringTransactionRules.endDate,
       recurrenceEndDate: recurringTransactionRules.recurrenceEndDate,
       frequency: recurringTransactionRules.frequency,

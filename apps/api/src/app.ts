@@ -11,7 +11,10 @@ import { createRequireDeviceToken } from "./middlewares/device-auth";
 import { errorHandler, notFoundHandler } from "./middlewares/errors";
 import { createReimbursementsSync } from "./middlewares/reimbursements";
 import { createMutationRateLimit, privateCache, securityHeaders } from "./middlewares/security";
-import { accountsRepository } from "./repositories/accounts.repository";
+import {
+  accountsRepository,
+  listTotalsExclusionsForUser,
+} from "./repositories/accounts.repository";
 import { advisorsRepository } from "./repositories/advisors.repository";
 import { apiKeysRepository } from "./repositories/api-keys.repository";
 import { attachmentsRepository } from "./repositories/attachments.repository";
@@ -192,7 +195,10 @@ const tagsRoute = createTagsRoute(
   }),
 );
 const peopleRoute = createPeopleRoute(
-  createPeopleService(peopleRepository, { list: transactionsService.listTransactions }),
+  createPeopleService(peopleRepository, {
+    list: transactionsService.listTransactions,
+    totalsExclusions: listTotalsExclusionsForUser,
+  }),
 );
 const personConnectionSecret =
   assertProductionSecret("PERSON_CONNECTION_SECRET", [

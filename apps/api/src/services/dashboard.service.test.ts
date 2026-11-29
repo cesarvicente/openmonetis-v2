@@ -552,6 +552,7 @@ test("a reimbursement is income of the month it arrives and reduces the expense'
           categoryParentIcon: null,
           expensePaymentMethod: "pix",
           expensePurchaseDate: "2026-09-05",
+          excludeFromBalance: false,
           origin: "refund",
           period: "2026-09",
           type: "income",

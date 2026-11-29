@@ -1,6 +1,7 @@
 import { db, recurringTransactionRuleTags, tags, transactionTags } from "@openmonetis/db";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { TagsRepository } from "../services/tags.service";
+import { listTotalsExclusionsForUser } from "./accounts.repository";
 
 type DatabaseTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export async function listTagsByIdsForUser(ids: string[], userId: string) {
@@ -94,4 +95,5 @@ export const tagsRepository: TagsRepository = {
       .returning({ id: tags.id });
     return Boolean(tag);
   },
+  listTotalsContext: listTotalsExclusionsForUser,
 };

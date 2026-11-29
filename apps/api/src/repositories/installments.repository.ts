@@ -55,6 +55,10 @@ export const installmentsRepository = {
         cardAccountId: cardAccounts.id,
         cardAccountName: cardAccounts.name,
         cardAccountLogo: cardAccounts.logo,
+        excludeFromBalance:
+          sql<boolean>`coalesce(${transactionAccounts.excludeFromBalance}, ${cardAccounts.excludeFromBalance}, false)`.as(
+            "exclude_from_balance",
+          ),
       })
       .from(transactions)
       .innerJoin(
@@ -124,6 +128,7 @@ export const installmentsRepository = {
       cardLogo: row.cardLogo,
       cardDueDay: row.cardDueDay,
       accountId: row.transactionAccountId ?? row.cardAccountId,
+      excludeFromBalance: row.excludeFromBalance,
       accountName: row.transactionAccountName ?? row.cardAccountName,
       accountLogo: row.transactionAccountLogo ?? row.cardAccountLogo,
     }));

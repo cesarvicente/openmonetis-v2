@@ -1,3 +1,4 @@
+import { isExcludedFromTotals } from "./accounts";
 import { addMonthsToPeriod, type PaymentMethod } from "./transactions";
 
 export const installmentSeriesStatuses = ["open", "completed", "incomplete"] as const;
@@ -37,6 +38,8 @@ export type InstallmentReportRow = {
   accountId: string | null;
   accountName: string | null;
   accountLogo: string | null;
+  /** Paid from an account out of the totals: listed, but left out of the report's totals. */
+  excludeFromBalance?: boolean;
 };
 
 export type InstallmentQuoteItem = Pick<
@@ -218,6 +221,10 @@ export function calculateInstallmentsReport(
   const allGroups = [...rowsBySeries.values()].map((seriesRows) =>
     calculateGroup(seriesRows, options.referencePeriod),
   );
+  const hiddenSeries = new Set(
+    rows.filter((row) => isExcludedFromTotals(row)).map((row) => row.seriesId),
+  );
+  const countedGroups = allGroups.filter((group) => !hiddenSeries.has(group.seriesId));
   const search = normalizeSearch(options.q);
   const groups = allGroups
     .filter((group) => matchesStatus(group.status, options.status))
@@ -227,10 +234,10 @@ export function calculateInstallmentsReport(
   return {
     referencePeriod: options.referencePeriod,
     monthlyHistory: calculateMonthlyHistory(
-      allGroups,
+      countedGroups,
       options.historyEndPeriod ?? options.referencePeriod,
     ),
-    summary: calculateSummary(allGroups, options.referencePeriod),
+    summary: calculateSummary(countedGroups, options.referencePeriod),
     groups,
   };
 }

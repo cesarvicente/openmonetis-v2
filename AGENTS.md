@@ -188,6 +188,9 @@ escopo.
 - [ ] Função de service = um caso de uso (SRP); regra nova estendida, não reescrita (OCP).
 - [ ] Schemas específicos por operação (ISP); service depende de interface de repository (DIP).
 - [ ] Nomes revelam intenção; zero duplicação service↔domain; erros tipados por camada.
+- [ ] Todo total, previsão ou relatório ignora contas fora do saldo total e dinheiro de outra pessoa
+      sem garantia; rota `GET` nova classificada em `totals-exclusions.integration.test.ts`
+      (ver `docs/totals.md`).
 
 ## 15. Changelog e Deploy
 

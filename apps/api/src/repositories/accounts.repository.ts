@@ -501,3 +501,32 @@ export const accountsRepository = {
 
 export const findAccountByIdForUser = (id: string, userId: string) =>
   accountsRepository.findByIdForUser(id, userId);
+
+/** What leaves an entry out of the totals: hidden accounts, their cards and other people. */
+export async function listTotalsExclusionsForUser(userId: string) {
+  const [hiddenAccounts, hiddenCards, external] = await Promise.all([
+    db
+      .select({ id: financialAccounts.id })
+      .from(financialAccounts)
+      .where(
+        and(eq(financialAccounts.userId, userId), eq(financialAccounts.excludeFromBalance, true)),
+      ),
+    db
+      .select({ id: cards.id })
+      .from(cards)
+      .innerJoin(
+        financialAccounts,
+        and(eq(cards.accountId, financialAccounts.id), eq(financialAccounts.userId, userId)),
+      )
+      .where(and(eq(cards.userId, userId), eq(financialAccounts.excludeFromBalance, true))),
+    db
+      .select({ id: people.id })
+      .from(people)
+      .where(and(eq(people.userId, userId), eq(people.role, "external"))),
+  ]);
+  return {
+    hiddenAccountIds: hiddenAccounts.map((row) => row.id),
+    hiddenCardIds: hiddenCards.map((row) => row.id),
+    externalPersonIds: external.map((row) => row.id),
+  };
+}

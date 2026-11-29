@@ -1,3 +1,4 @@
+import { isExcludedFromTotals, isOccurrenceExcludedFromTotals } from "./accounts";
 import type { CardClosingRule } from "./cards";
 import { getRecurringDueDate } from "./recurring-expenses";
 import { getOccurrenceAmount, type SettlementAwareRule } from "./settlements";
@@ -26,6 +27,8 @@ export type BudgetCreateDraft = {
 
 export type BudgetSpendingEntry = {
   categoryId: string | null;
+  /** Paid from an account out of the totals ("fora do saldo total"). */
+  excludeFromBalance?: boolean;
   origin: TransactionOrigin;
   type: TransactionType;
   amount: string | number;
@@ -33,6 +36,8 @@ export type BudgetSpendingEntry = {
 
 export type BudgetRecurringRule = SettlementAwareRule & {
   categoryId: string | null;
+  excludeFromBalance?: boolean;
+  occurrenceAccountExclusions?: Record<string, boolean>;
   type: TransactionType;
   amount: string | number;
   anchorDate: string;
@@ -128,6 +133,7 @@ export function calculateBudgetSpending(
   for (const entry of entries) {
     const expenseImpact = calculateExpenseImpact(entry);
     if (
+      isExcludedFromTotals(entry) ||
       entry.origin === "invoicePayment" ||
       entry.origin === "accountBalanceAdjustment" ||
       expenseImpact === 0
@@ -166,7 +172,7 @@ export function calculateBudgetSpending(
           card: rule.card,
         });
 
-        if (transactionPeriod === period) {
+        if (transactionPeriod === period && !isOccurrenceExcludedFromTotals(rule, purchaseDate)) {
           if (rule.categoryId)
             addAmount(
               projectedByCategory,

@@ -208,3 +208,22 @@ export function calculateAccountPeriodSummary(input: {
     balance: fromCents(balanceCents),
   };
 }
+
+/**
+ * Accounts marked "out of the total balance" stay out of every consolidated total, forecast,
+ * budget and report. Their own balance and statement keep everything.
+ */
+export function isExcludedFromTotals(entry: { excludeFromBalance?: boolean | null }) {
+  return entry.excludeFromBalance === true;
+}
+
+/** A recurring occurrence settled in another account follows that account. */
+export function isOccurrenceExcludedFromTotals(
+  rule: {
+    excludeFromBalance?: boolean | null;
+    occurrenceAccountExclusions?: Record<string, boolean> | null;
+  },
+  purchaseDate: string,
+) {
+  return rule.occurrenceAccountExclusions?.[purchaseDate] ?? rule.excludeFromBalance === true;
+}

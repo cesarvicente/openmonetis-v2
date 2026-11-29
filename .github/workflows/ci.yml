@@ -89,6 +89,7 @@ jobs:
           pnpm test:imports:integration
           pnpm test:settings:integration
           pnpm test:ownership:integration
+          pnpm test:totals-exclusions:integration
           pnpm test:migrations:integration
           pnpm test:storage:integration
 

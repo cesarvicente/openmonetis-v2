@@ -37,6 +37,9 @@ function fixture() {
       if (row) Object.assign(row, { name, nameKey });
       return row ?? null;
     },
+    async listTotalsContext() {
+      return { hiddenAccountIds: [], hiddenCardIds: [], externalPersonIds: [] };
+    },
     async deleteForUser(tagId, userId) {
       const index = rows.findIndex((row) => row.id === tagId && row.userId === userId);
       if (index < 0) return false;

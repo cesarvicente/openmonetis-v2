@@ -14,6 +14,8 @@ import { effectiveRecurringEndDateSql } from "./recurring-transactions.repositor
 import { listCategoryReimbursementsForUser } from "./reimbursements.repository";
 import {
   effectiveTransactionAmountSql,
+  excludedFromTotalsSql,
+  recurringOccurrenceAccountExclusionsSql,
   recurringOccurrenceOverridesSql,
 } from "./settlements.repository";
 
@@ -104,6 +106,7 @@ export const budgetsRepository = {
           origin: transactions.origin,
           type: transactions.type,
           amount: effectiveTransactionAmountSql.as("amount"),
+          excludeFromBalance: excludedFromTotalsSql("transactions").as("exclude_from_balance"),
         })
         .from(transactions)
         .where(and(eq(transactions.userId, userId), eq(transactions.period, period))),
@@ -118,6 +121,10 @@ export const budgetsRepository = {
         categoryId: recurringTransactionRules.categoryId,
         type: recurringTransactionRules.type,
         amount: recurringTransactionRules.amount,
+        excludeFromBalance: excludedFromTotalsSql("recurring_transaction_rules").as(
+          "exclude_from_balance",
+        ),
+        occurrenceAccountExclusions: recurringOccurrenceAccountExclusionsSql,
         anchorDate: recurringTransactionRules.anchorDate,
         startDate: recurringTransactionRules.startDate,
         endDate: effectiveRecurringEndDateSql,
@@ -155,6 +162,8 @@ export const budgetsRepository = {
       categoryId: row.categoryId,
       type: row.type,
       amount: row.amount,
+      excludeFromBalance: row.excludeFromBalance,
+      occurrenceAccountExclusions: row.occurrenceAccountExclusions,
       anchorDate: row.anchorDate.toISOString().slice(0, 10),
       startDate: row.startDate.toISOString().slice(0, 10),
       endDate: row.endDate?.toISOString().slice(0, 10) ?? null,

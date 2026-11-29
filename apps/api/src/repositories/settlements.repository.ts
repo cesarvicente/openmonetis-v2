@@ -28,6 +28,20 @@ export const effectiveTransactionAmountSql = sql<string>`case when ${transaction
 // The outer columns are spelled out: Drizzle drops their table name in queries without joins.
 export const partialPaymentsAmountSql = sql<string>`coalesce((select sum(coalesce(p.settled_amount, p.amount)) from transactions p where p.parent_transaction_id = "transactions"."id" and p.user_id = "transactions"."user_id"), 0)`;
 /**
+ * Whether the row's account, or its card's paying account, is out of the totals ("fora do saldo
+ * total"). Mirrors isExcludedFromTotals in the domain. Outer columns are spelled out, as above.
+ */
+export function excludedFromTotalsSql(table: "transactions" | "recurring_transaction_rules") {
+  const column = (name: string) => sql.raw(`"${table}"."${name}"`);
+  return sql<boolean>`exists (select 1 from financial_accounts hidden_accounts where hidden_accounts.user_id = ${column("user_id")} and hidden_accounts.exclude_from_balance and (hidden_accounts.id = ${column("account_id")} or hidden_accounts.id = (select hidden_cards.account_id from cards hidden_cards where hidden_cards.id = ${column("card_id")} and hidden_cards.user_id = ${column("user_id")})))`;
+}
+/** Per settled occurrence, whether the account it was paid from is out of the totals. */
+export const recurringOccurrenceAccountExclusionsSql = sql<
+  Record<string, boolean>
+>`coalesce((select jsonb_object_agg(to_char(o.purchase_date, 'YYYY-MM-DD'), a.exclude_from_balance) from recurring_transaction_occurrences o inner join financial_accounts a on a.id = o.account_id and a.user_id = o.user_id where o.user_id = "recurring_transaction_rules"."user_id" and o.recurring_series_id = "recurring_transaction_rules"."series_id" and o.is_settled = true), '{}'::jsonb)`.as(
+  "occurrence_account_exclusions",
+);
+/**
  * Money expected from someone else only counts once received, unless trusted ("garantido").
  * Mirrors isCountedTransaction in the domain.
  */

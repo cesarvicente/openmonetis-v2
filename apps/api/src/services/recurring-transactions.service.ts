@@ -47,6 +47,8 @@ export type RecurringRuleReportRecord = SettlementAwareRule & {
   cardClosingDayPurchasesNextInvoice: boolean | null;
   cardDueDay: number | null;
   hasSplits: boolean;
+  excludeFromBalance?: boolean;
+  occurrenceAccountExclusions?: Record<string, boolean>;
 };
 
 export type RecurringTransactionsRepository = {
@@ -96,7 +98,9 @@ export function createRecurringTransactionsService(
           frequency: rule.frequency,
           amount: rule.amount,
           occurrenceOverrides: rule.occurrenceOverrides,
-
+          requiresSettlement: rule.requiresSettlement,
+          excludeFromBalance: rule.excludeFromBalance,
+          occurrenceAccountExclusions: rule.occurrenceAccountExclusions,
           dueDate: rule.dueDate ? date(rule.dueDate) : null,
         })),
       });

@@ -1,3 +1,4 @@
+import { isExcludedFromTotals } from "./accounts";
 import {
   calculateExpenseImpact,
   type PaymentMethod,
@@ -89,6 +90,8 @@ export function createExternalPersonDraft(
 
 export type PersonFinancialEntry = {
   amount: number;
+  /** Paid from an account out of the totals ("fora do saldo total"). */
+  excludeFromBalance?: boolean;
   origin: TransactionOrigin;
   paymentMethod: PaymentMethod;
   period: string;
@@ -115,6 +118,7 @@ export function calculatePersonFinancialSummary(
     personPaymentMethods.map((method) => [method, 0]),
   );
   for (const entry of entries) {
+    if (isExcludedFromTotals(entry)) continue;
     const amount = Math.round(calculateExpenseImpact(entry) * 100);
     if (amount === 0 || !expensesByPeriod.has(entry.period)) continue;
     expensesByPeriod.set(entry.period, (expensesByPeriod.get(entry.period) as number) + amount);

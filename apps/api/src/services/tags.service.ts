@@ -25,6 +25,17 @@ export type TagsRepository = {
     nameKey: string,
   ): Promise<TagRecord | null | "duplicate">;
   deleteForUser(id: string, userId: string): Promise<boolean>;
+  /** What decides whether an entry counts in the totals. */
+  listTotalsContext(userId: string): Promise<{
+    hiddenAccountIds: string[];
+    hiddenCardIds: string[];
+    externalPersonIds: string[];
+  }>;
+};
+type TagReportEntry = TaggedFinancialEntry & {
+  accountId?: string | null;
+  cardId?: string | null;
+  personId?: string;
 };
 function toOutput(tag: TagRecord) {
   return {
@@ -36,7 +47,7 @@ function toOutput(tag: TagRecord) {
 }
 export function createTagsService(
   repository: TagsRepository,
-  loadEntries: (userId: string, period: string) => Promise<TaggedFinancialEntry[]>,
+  loadEntries: (userId: string, period: string) => Promise<TagReportEntry[]>,
 ) {
   return {
     async list(userId: string) {
@@ -68,15 +79,25 @@ export function createTagsService(
       return { id };
     },
     async report(period: string, userId: string) {
-      const [tags, entries] = await Promise.all([
+      const [tags, entries, context] = await Promise.all([
         repository.listForUser(userId),
         loadEntries(userId, period),
+        repository.listTotalsContext(userId),
       ]);
+      const hiddenAccounts = new Set(context.hiddenAccountIds);
+      const hiddenCards = new Set(context.hiddenCardIds);
+      const external = new Set(context.externalPersonIds);
       return {
         period,
         items: summarizeTags(
           tags.map((tag) => tag.id),
-          entries,
+          entries.map((entry) => ({
+            ...entry,
+            excludeFromBalance:
+              (entry.accountId != null && hiddenAccounts.has(entry.accountId)) ||
+              (entry.cardId != null && hiddenCards.has(entry.cardId)),
+            personRole: entry.personId && external.has(entry.personId) ? "external" : "admin",
+          })),
         ),
       };
     },

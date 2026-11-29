@@ -1,3 +1,4 @@
+import { isExcludedFromTotals } from "./accounts";
 import { toCents } from "./money";
 import {
   calculateExpenseImpact,
@@ -258,6 +259,8 @@ export type DashboardHistoryEntry = {
 };
 
 export type DashboardPaymentStatusEntry = {
+  /** The account is out of the totals ("fora do saldo total"). */
+  excludeFromBalance?: boolean;
   countedAmount: number | null;
   isSettled: boolean;
   origin: DashboardTransactionOrigin;
@@ -277,6 +280,8 @@ export type DashboardPaymentStatus = {
 };
 
 export type DashboardExpenseDistributionEntry = {
+  /** The account is out of the totals ("fora do saldo total"). */
+  excludeFromBalance?: boolean;
   amount: number;
   condition: TransactionCondition;
   origin: DashboardTransactionOrigin;
@@ -301,6 +306,8 @@ export type DashboardExpenseDistribution = {
 };
 
 export type DashboardCategoryBreakdownEntry = {
+  /** The account is out of the totals ("fora do saldo total"). */
+  excludeFromBalance?: boolean;
   categoryParentId?: string | null;
   categoryParentName?: string | null;
   categoryParentIcon?: string | null;
@@ -574,6 +581,7 @@ export function calculateDashboardPaymentStatus(
 
   for (const entry of entries) {
     if (
+      isExcludedFromTotals(entry) ||
       entry.period !== period ||
       entry.countedAmount === null ||
       entry.type === "transfer" ||
@@ -617,6 +625,7 @@ export function calculateDashboardExpenseDistribution(
 ): DashboardExpenseDistribution {
   const included = entries.filter(
     (entry) =>
+      !isExcludedFromTotals(entry) &&
       entry.period === period &&
       entry.personRole === "admin" &&
       entry.origin !== "invoicePayment" &&
@@ -672,7 +681,7 @@ export function calculateDashboardPeopleExpenses(
 
   for (const entry of entries) {
     if (
-      entry.excludeFromBalance ||
+      isExcludedFromTotals(entry) ||
       entry.origin === "invoicePayment" ||
       entry.origin === "accountBalanceAdjustment" ||
       entry.origin === "personSettlement" ||
@@ -748,6 +757,7 @@ function groupCategoryBreakdown(
 
   for (const entry of entries) {
     if (
+      isExcludedFromTotals(entry) ||
       entry.personRole !== "admin" ||
       entry.type === "transfer" ||
       entry.origin === "invoicePayment" ||

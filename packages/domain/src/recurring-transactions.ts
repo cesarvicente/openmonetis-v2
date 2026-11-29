@@ -1,3 +1,4 @@
+import { isOccurrenceExcludedFromTotals } from "./accounts";
 import { getNextRecurringOccurrenceDate, resolveRecurringDueDate } from "./recurring-expenses";
 import { getOccurrenceAmount, type SettlementAwareRule } from "./settlements";
 import {
@@ -198,6 +199,9 @@ export type RecurringReportVersion = RecurringVersion &
   SettlementAwareRule & {
     seriesId: string;
     amount: string | number;
+    /** Out of the totals ("fora do saldo total"): listed, but not projected. */
+    excludeFromBalance?: boolean;
+    occurrenceAccountExclusions?: Record<string, boolean>;
   };
 
 /** Projections include historical versions; management lists each series only once. */
@@ -224,6 +228,7 @@ export function buildRecurringTransactionsReport(input: {
         endDate: getEffectiveRecurringEndDate(version.endDate, version.recurrenceEndDate),
         period: addMonthsToPeriod(input.period, offset),
       })) {
+        if (isOccurrenceExcludedFromTotals(version, date)) continue;
         const dueDate = resolveRecurringDueDate(date, version.dueDate ?? null) ?? date;
         const period = dueDate.slice(0, 7);
         if (totals.has(period))

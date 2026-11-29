@@ -55,7 +55,6 @@ export function calculateFinancialDistribution(input: {
     actualEntries: input.actualEntries,
     recurringRules: input.recurringRules,
     recurringOccurrenceScope: input.mode === "actual" ? "settled" : "all",
-    excludeHiddenAccounts: true,
   });
   const sumCents = (type: "income" | "expense") =>
     report.categories

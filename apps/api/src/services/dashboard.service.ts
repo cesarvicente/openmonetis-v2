@@ -1,3 +1,4 @@
+import { isOccurrenceExcludedFromTotals } from "@openmonetis/domain/accounts";
 import type { CardClosingRule } from "@openmonetis/domain/cards";
 import {
   applyInvoicePaymentsToDashboardForecast,
@@ -91,6 +92,8 @@ export type DashboardRecurringRuleRecord = SettlementAwareRule & {
   card: { closingDay: number | null; closingRule: CardClosingRule; dueDay: number } | null;
   dueDate: string | null;
   excludeFromBalance: boolean;
+  /** Settled occurrences follow the account they were paid from. */
+  occurrenceAccountExclusions?: Record<string, boolean>;
   frequency: RecurrenceFrequency;
   id: string;
   isSettled: boolean | null;
@@ -169,6 +172,8 @@ export type DashboardCategoryReimbursementRecord = {
   categoryParentIcon: string | null;
   expensePaymentMethod: PaymentMethod | null;
   expensePurchaseDate: string;
+  /** The reimbursed expense was paid from an account out of the totals. */
+  excludeFromBalance: boolean;
   origin: "refund";
   period: string;
   type: "income";
@@ -320,7 +325,7 @@ function expandRecurringRules(
             categoryParentName: rule.categoryParentName,
             categoryParentIcon: rule.categoryParentIcon,
             condition: "recurring",
-            excludeFromBalance: rule.excludeFromBalance,
+            excludeFromBalance: isOccurrenceExcludedFromTotals(rule, purchaseDate),
             origin: rule.origin,
             paymentMethod: rule.paymentMethod,
             purchaseDate,
@@ -398,6 +403,7 @@ function expandRecurringPaymentStatusEntries(input: {
 
         entries.push({
           countedAmount: getOccurrenceAmount(rule, purchaseDate, rule.amount),
+          excludeFromBalance: isOccurrenceExcludedFromTotals(rule, purchaseDate),
           isSettled:
             rule.paymentMethod === "credit_card"
               ? Boolean(rule.cardId && invoiceStatusByCard.get(`${rule.cardId}:${period}`))
@@ -456,6 +462,7 @@ function expandRecurringExpenseDistributionEntries(
 
         entries.push({
           amount: getOccurrenceAmount(rule, purchaseDate, rule.amount),
+          excludeFromBalance: isOccurrenceExcludedFromTotals(rule, purchaseDate),
           condition: "recurring",
           origin: rule.origin,
           paymentMethod: rule.paymentMethod,
@@ -731,6 +738,7 @@ export function createDashboardService(
         ...transactions.map((transaction) => ({
           countedAmount:
             transaction.countedAmount === null ? null : Number(transaction.countedAmount),
+          excludeFromBalance: transaction.excludeFromBalance,
           isSettled: transaction.isSettled,
           origin: transaction.origin,
           period: transaction.period,
@@ -762,6 +770,7 @@ export function createDashboardService(
             : [
                 {
                   amount: Number(transaction.countedAmount),
+                  excludeFromBalance: transaction.excludeFromBalance,
                   condition: transaction.condition,
                   origin: transaction.origin,
                   paymentMethod: transaction.paymentMethod,
@@ -811,6 +820,7 @@ export function createDashboardService(
         return [
           {
             amount: Number(transaction.countedAmount),
+            excludeFromBalance: transaction.excludeFromBalance,
             categoryId: transaction.categoryId,
             categoryIcon: transaction.categoryIcon,
             categoryName: transaction.categoryName,

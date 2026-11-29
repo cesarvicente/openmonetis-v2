@@ -19,6 +19,8 @@ import {
   countedTransactionSql,
   effectiveSplitAmountSql,
   effectiveTransactionAmountSql,
+  excludedFromTotalsSql,
+  recurringOccurrenceAccountExclusionsSql,
   recurringOccurrenceOverridesSql,
   requiresSettlementSql,
 } from "./settlements.repository";
@@ -69,6 +71,7 @@ export const categoryTrendsRepository = {
           sql<string>`case when ${transactionSplits.id} is not null then ${effectiveSplitAmountSql} else ${effectiveTransactionAmountSql} end`.as(
             "amount",
           ),
+        excludeFromBalance: excludedFromTotalsSql("transactions").as("exclude_from_balance"),
       })
       .from(transactions)
       .innerJoin(
@@ -138,6 +141,7 @@ export const categoryTrendsRepository = {
                   type: "expense" as const,
                   period: entry.period,
                   amount: entry.amount,
+                  excludeFromBalance: entry.excludeFromBalance,
                 },
               ],
         ),
@@ -164,6 +168,10 @@ export const categoryTrendsRepository = {
           "configured_end_date",
         ),
         occurrenceOverrides: recurringOccurrenceOverridesSql,
+        excludeFromBalance: excludedFromTotalsSql("recurring_transaction_rules").as(
+          "exclude_from_balance",
+        ),
+        occurrenceAccountExclusions: recurringOccurrenceAccountExclusionsSql,
         allocationPersonId:
           sql<string>`coalesce(${recurringTransactionSplits.personId}, ${recurringTransactionRules.personId})`.as(
             "allocation_person_id",
@@ -236,6 +244,8 @@ export const categoryTrendsRepository = {
       startDate: row.startDate.toISOString().slice(0, 10),
       endDate: row.endDate?.toISOString().slice(0, 10) ?? null,
       occurrenceOverrides: row.occurrenceOverrides,
+      excludeFromBalance: row.excludeFromBalance,
+      occurrenceAccountExclusions: row.occurrenceAccountExclusions,
       // Whole occurrences count in the user's own totals.
       allocationPersonId: ownTotals ? undefined : row.allocationPersonId,
       requiresSettlement: ownTotals && row.requiresSettlement,

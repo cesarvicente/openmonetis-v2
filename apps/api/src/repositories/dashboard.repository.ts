@@ -24,6 +24,7 @@ import {
   countedTransactionSql,
   effectiveSplitAmountSql,
   effectiveTransactionAmountSql,
+  recurringOccurrenceAccountExclusionsSql,
   recurringOccurrenceOverridesSql,
   requiresSettlementSql,
 } from "./settlements.repository";
@@ -217,6 +218,7 @@ export const dashboardRepository = {
         >`(select p.icon from categories p where p.id = ${recurringCategories.parentId} and p.user_id = ${userId})`,
         categoryIcon: recurringCategories.icon,
         requiresSettlement: requiresSettlementSql(recurringPeople.role),
+        occurrenceAccountExclusions: recurringOccurrenceAccountExclusionsSql,
         cardId: recurringTransactionRules.cardId,
         isSettled: recurringTransactionRules.isSettled,
         type: recurringTransactionRules.type,
@@ -347,6 +349,7 @@ export const dashboardRepository = {
       personStatus: row.personStatus,
       origin: "regular" as const,
       excludeFromBalance: row.excludeFromBalance,
+      occurrenceAccountExclusions: row.occurrenceAccountExclusions,
       sourceExcludeFromBalance: row.sourceExcludeFromBalance,
       destinationExcludeFromBalance: row.destinationExcludeFromBalance,
       card:

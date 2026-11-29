@@ -49,6 +49,10 @@ export type PeopleRepository = {
 
 type PeopleTransactionsReader = {
   list(userId: string, query: ListTransactionsQuery): Promise<PaginatedTransactionsOutput>;
+  /** Hidden accounts and their cards stay out of the person's totals. */
+  totalsExclusions?(
+    userId: string,
+  ): Promise<{ hiddenAccountIds: string[]; hiddenCardIds: string[] }>;
 };
 
 function toOutput(person: PersonRecord): PersonOutput {
@@ -117,13 +121,22 @@ export function createPeopleService(
       if (!transactionsReader) throw new Error("People transactions reader is not configured");
 
       const periods = Array.from({ length: 6 }, (_, index) => addMonthsToPeriod(period, index - 5));
-      const entries = (
-        await Promise.all(
+      const [pages, exclusions] = await Promise.all([
+        Promise.all(
           periods.map((entryPeriod) =>
             listAllPersonTransactions(transactionsReader, userId, id, entryPeriod),
           ),
-        )
-      ).flat();
+        ),
+        transactionsReader.totalsExclusions?.(userId),
+      ]);
+      const hiddenAccounts = new Set(exclusions?.hiddenAccountIds);
+      const hiddenCards = new Set(exclusions?.hiddenCardIds);
+      const entries = pages.flat().map(({ accountId, cardId, ...entry }) => ({
+        ...entry,
+        excludeFromBalance:
+          (accountId !== null && hiddenAccounts.has(accountId)) ||
+          (cardId !== null && hiddenCards.has(cardId)),
+      }));
 
       return calculatePersonFinancialSummary(entries, periods, period);
     },
@@ -211,6 +224,8 @@ async function listAllPersonTransactions(
         : [
             {
               amount: item.allocation?.amount ?? item.amount,
+              accountId: item.accountId,
+              cardId: item.cardId,
               origin: item.origin,
               paymentMethod: item.paymentMethod,
               period: item.period,
