@@ -225,6 +225,13 @@
       "when": 1795971519545,
       "tag": "0031_advisor_links",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796146078259,
+      "tag": "0032_personal_care_category",
+      "breakpoints": true
     }
   ]
 }

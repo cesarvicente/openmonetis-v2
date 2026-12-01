@@ -196,9 +196,19 @@ const defaultCategoryDefinitions: Array<{
       { name: "Consulta", icon: "bi-clipboard2-pulse" },
       { name: "Dentista", icon: "bi-emoji-smile" },
       { name: "Exames", icon: "bi-file-earmark-medical" },
-      { name: "Higiene", icon: "bath" },
       { name: "Plano de Saúde", icon: "bi-shield-plus" },
       { name: "Remédios", icon: "pill" },
+    ],
+  },
+  {
+    name: "Cuidados Pessoais",
+    type: "expense",
+    icon: "bi-stars",
+    children: [
+      { name: "Cosméticos e Perfumaria", icon: "bi-droplet" },
+      { name: "Estética", icon: "bi-gem" },
+      { name: "Higiene", icon: "bath" },
+      { name: "Salão e Barbearia", icon: "bi-scissors" },
     ],
   },
   {

@@ -17,6 +17,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Adicionado
 
+- Categoria padrão **Cuidados Pessoais**, com Salão e Barbearia, Cosméticos e Perfumaria, Estética e
+  Higiene. Contas existentes recebem a categoria, e Higiene sai de Saúde levando seus lançamentos.
 - Teste de proteção (`pnpm test:totals-exclusions:integration`, também na CI): lança dados que devem ser
   ignorados e exige que nenhum total mude; toda rota nova precisa ser classificada como total ou lista.
 
