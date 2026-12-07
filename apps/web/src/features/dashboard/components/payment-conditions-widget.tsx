@@ -8,7 +8,6 @@ import {
   transactionConditionLabels,
 } from "@/features/transactions/transactions.presentation";
 import { dashboardExpenseDistributionQueryOptions } from "../dashboard.queries";
-import { useAdminPersonSlug } from "../useAdminPersonSlug";
 import { DashboardDistributionChart } from "./dashboard-distribution-chart";
 import { DashboardWidget } from "./dashboard-widget";
 import { dashboardWidgetFooterNavigationLinkClassName } from "./dashboard-widget-footer-link";
@@ -27,8 +26,7 @@ import {
 export function PaymentConditionsWidget({ period }: { period: string }) {
   const [activeView, setActiveView] = useState<"list" | "chart">("list");
   const query = useQuery(dashboardExpenseDistributionQueryOptions(period));
-  const adminPersonSlug = useAdminPersonSlug();
-  const items = query.data ? buildItems(query.data.conditions, period, adminPersonSlug) : [];
+  const items = query.data ? buildItems(query.data.conditions, period) : [];
   const { visibleItems } = useDashboardWidgetItems(items, {
     active: activeView === "list",
     loading: query.isPending,
@@ -47,10 +45,10 @@ export function PaymentConditionsWidget({ period }: { period: string }) {
       }
       description="Despesas à vista, parceladas e recorrentes"
       footer={
-        items.length > 0 && adminPersonSlug ? (
+        items.length > 0 ? (
           <Link
             className={dashboardWidgetFooterNavigationLinkClassName}
-            search={{ people: adminPersonSlug, period, type: "expense" }}
+            search={{ period, type: "expense" }}
             to="/transactions"
           >
             Ver despesas <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -85,7 +83,6 @@ export function PaymentConditionsWidget({ period }: { period: string }) {
 function buildItems(
   conditions: DashboardExpenseDistributionOutput["conditions"],
   period: string,
-  adminPersonSlug?: string,
 ): ExpenseDistributionListItem[] {
   return conditions.map((condition) => {
     const Icon = transactionConditionIcons[condition.key];
@@ -94,9 +91,7 @@ function buildItems(
       ...condition,
       icon: <Icon aria-hidden="true" />,
       label: transactionConditionLabels[condition.key],
-      search: adminPersonSlug
-        ? { condition: condition.key, people: adminPersonSlug, period, type: "expense" }
-        : undefined,
+      search: { condition: condition.key, period, type: "expense" },
     };
   });
 }

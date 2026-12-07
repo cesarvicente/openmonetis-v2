@@ -9,7 +9,6 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPaymentStatusPercentage } from "../dashboard.presentation";
 import { dashboardPaymentStatusQueryOptions } from "../dashboard.queries";
-import { useAdminPersonSlug } from "../useAdminPersonSlug";
 import { DashboardWidget } from "./dashboard-widget";
 import { DashboardWidgetEmptyState } from "./dashboard-widget-empty-state";
 import { dashboardWidgetFooterNavigationLinkClassName } from "./dashboard-widget-footer-link";
@@ -18,17 +17,16 @@ type PaymentStatusCategory = DashboardPaymentStatusOutput["income"];
 
 export function PaymentStatusWidget({ period }: { period: string }) {
   const query = useQuery(dashboardPaymentStatusQueryOptions(period));
-  const adminPersonSlug = useAdminPersonSlug();
   const isEmpty = query.data?.income.total === 0 && query.data.expenses.total === 0;
 
   return (
     <DashboardWidget
       description="Sua parte nos valores recebidos, pagos e pendentes"
       footer={
-        query.data && !isEmpty && adminPersonSlug ? (
+        query.data && !isEmpty ? (
           <Link
             className={dashboardWidgetFooterNavigationLinkClassName}
-            search={{ people: adminPersonSlug, period }}
+            search={{ period }}
             to="/transactions"
           >
             Ver lançamentos <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -64,19 +62,9 @@ export function PaymentStatusWidget({ period }: { period: string }) {
           />
         ) : (
           <div aria-busy={query.isFetching} className="grid flex-1 content-center gap-4">
-            <PaymentStatusSection
-              adminPersonSlug={adminPersonSlug}
-              category={query.data.income}
-              period={period}
-              type="income"
-            />
+            <PaymentStatusSection category={query.data.income} period={period} type="income" />
             <div className="border-t" />
-            <PaymentStatusSection
-              adminPersonSlug={adminPersonSlug}
-              category={query.data.expenses}
-              period={period}
-              type="expenses"
-            />
+            <PaymentStatusSection category={query.data.expenses} period={period} type="expenses" />
           </div>
         )
       ) : null}
@@ -85,12 +73,10 @@ export function PaymentStatusWidget({ period }: { period: string }) {
 }
 
 function PaymentStatusSection({
-  adminPersonSlug,
   period,
   category,
   type,
 }: {
-  adminPersonSlug?: string;
   period: string;
   category: PaymentStatusCategory;
   type: "expenses" | "income";
@@ -140,23 +126,18 @@ function PaymentStatusSection({
             <ChartLegendMarker className="text-warning" />
             {pendingLabel}
           </span>
-          {adminPersonSlug ? (
-            <Link
-              aria-label={`Ver valores ${isIncome ? "a receber" : "a pagar"}`}
-              className="inline-flex rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-              search={{
-                people: adminPersonSlug,
-                period,
-                settlement: "unpaid",
-                type: isIncome ? "income" : "expense",
-              }}
-              to="/transactions"
-            >
-              <MoneyValue amount={category.pending} className="font-medium text-sm" />
-            </Link>
-          ) : (
+          <Link
+            aria-label={`Ver valores ${isIncome ? "a receber" : "a pagar"}`}
+            className="inline-flex rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            search={{
+              period,
+              settlement: "unpaid",
+              type: isIncome ? "income" : "expense",
+            }}
+            to="/transactions"
+          >
             <MoneyValue amount={category.pending} className="font-medium text-sm" />
-          )}
+          </Link>
         </div>
       </div>
     </section>

@@ -24,7 +24,6 @@ import {
   getMetricComparison,
   type MetricTrend,
 } from "../dashboard.presentation";
-import { useAdminPersonSlug } from "../useAdminPersonSlug";
 
 type MetricKey = "balance" | "expenses" | "income" | "projected";
 
@@ -79,7 +78,6 @@ const cards: Array<{
 ];
 
 export function DashboardMetrics({ metrics }: { metrics: DashboardMetricsOutput }) {
-  const primarySlug = useAdminPersonSlug();
   const projectedComparison = getMetricComparison(
     metrics.projected.current,
     metrics.projected.previous,
@@ -127,21 +125,13 @@ export function DashboardMetrics({ metrics }: { metrics: DashboardMetricsOutput 
           <div className="grid gap-1">
             <MobileMetric
               amount={metrics.income.current}
-              href={
-                primarySlug
-                  ? { people: primarySlug, period: metrics.period, type: "income" as const }
-                  : null
-              }
+              href={{ period: metrics.period, type: "income" }}
               label="Receitas"
               valueClassName="text-success"
             />
             <MobileMetric
               amount={metrics.expenses.current}
-              href={
-                primarySlug
-                  ? { people: primarySlug, period: metrics.period, type: "expense" as const }
-                  : null
-              }
+              href={{ period: metrics.period, type: "expense" }}
               label="Despesas"
               valueClassName="text-destructive"
             />
@@ -174,14 +164,13 @@ export function DashboardMetrics({ metrics }: { metrics: DashboardMetricsOutput 
                       <TooltipContent>{help}</TooltipContent>
                     </Tooltip>
                   </CardTitle>
-                  {card.transactionType && primarySlug ? (
+                  {card.transactionType ? (
                     <Link
                       aria-label={`Ver lançamentos de ${card.label.toLocaleLowerCase("pt-BR")}`}
                       className="group/metric-link rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                       search={{
                         period: metrics.period,
                         type: card.transactionType,
-                        people: primarySlug,
                       }}
                       to="/transactions"
                     >
@@ -219,7 +208,7 @@ function MobileMetric({
   valueClassName,
 }: {
   amount: number;
-  href?: { people: string; period: string; type: "expense" | "income" } | null;
+  href?: { period: string; type: "expense" | "income" } | null;
   label: string;
   valueClassName?: string;
 }) {

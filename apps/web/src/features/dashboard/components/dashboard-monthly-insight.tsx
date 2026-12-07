@@ -7,7 +7,6 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CategoryIcon } from "@/features/categories/category-icons";
 import { dashboardCategoryBreakdownQueryOptions } from "../dashboard.queries";
-import { useAdminPersonSlug } from "../useAdminPersonSlug";
 import { DashboardWidget } from "./dashboard-widget";
 import { dashboardWidgetFooterNavigationLinkClassName } from "./dashboard-widget-footer-link";
 import { DashboardWidgetRow } from "./dashboard-widget-row";
@@ -16,7 +15,6 @@ const maximumVisibleCategories = 5;
 
 export function DashboardMonthlyInsight({ period }: { period: string }) {
   const query = useQuery(dashboardCategoryBreakdownQueryOptions(period));
-  const adminPersonSlug = useAdminPersonSlug();
   const expenses = query.data?.expenses.slice(0, maximumVisibleCategories) ?? [];
 
   return (
@@ -24,15 +22,13 @@ export function DashboardMonthlyInsight({ period }: { period: string }) {
       className="h-auto min-h-0"
       description="Principais categorias deste mês"
       footer={
-        adminPersonSlug ? (
-          <Link
-            className={dashboardWidgetFooterNavigationLinkClassName}
-            search={{ people: adminPersonSlug, period, type: "expense" }}
-            to="/transactions"
-          >
-            Ver análise completa <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        ) : undefined
+        <Link
+          className={dashboardWidgetFooterNavigationLinkClassName}
+          search={{ period, type: "expense" }}
+          to="/transactions"
+        >
+          Ver análise completa <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
       }
       icon={<ChartPie aria-hidden="true" />}
       title="Onde você mais gastou"

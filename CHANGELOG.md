@@ -37,6 +37,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   as contas vencidas em meses anteriores que continuam sem pagamento.
 - Lançamentos com "Efetivar automaticamente" ainda em aberto mostram a tag **Pagamento programado**
   (ou Recebimento programado), com a dica "Lançamento irá efetivar automaticamente".
+- Atalhos da página inicial para Lançamentos (Receitas, Despesas, categorias, formas e condições de
+  pagamento, status de pagamento) não filtram mais pela pessoa principal; mostram os lançamentos de
+  todas as pessoas.
 - Botão de **Situação** ao lado de Exportar, em Lançamentos: alterna entre Todos, Pagos / recebidos e Em
   aberto.
 - Pagar ou receber menos que o previsto ganha a opção **Considerar como desconto**, para pagamentos

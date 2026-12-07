@@ -15,7 +15,6 @@ import {
 import { useState } from "react";
 import { paymentMethodLabels } from "@/features/transactions/transactions.presentation";
 import { dashboardExpenseDistributionQueryOptions } from "../dashboard.queries";
-import { useAdminPersonSlug } from "../useAdminPersonSlug";
 import { DashboardDistributionChart } from "./dashboard-distribution-chart";
 import { DashboardWidget } from "./dashboard-widget";
 import { dashboardWidgetFooterNavigationLinkClassName } from "./dashboard-widget-footer-link";
@@ -48,8 +47,7 @@ export function PaymentMethodsWidget({ period }: { period: string }) {
   const [isListOpen, setIsListOpen] = useState(false);
   const [activeView, setActiveView] = useState<"list" | "chart">("list");
   const query = useQuery(dashboardExpenseDistributionQueryOptions(period));
-  const adminPersonSlug = useAdminPersonSlug();
-  const items = query.data ? buildItems(query.data.paymentMethods, period, adminPersonSlug) : [];
+  const items = query.data ? buildItems(query.data.paymentMethods, period) : [];
   const { hiddenCount, visibleItems } = useDashboardWidgetItems(items, {
     active: activeView === "list",
     loading: query.isPending,
@@ -83,15 +81,13 @@ export function PaymentMethodsWidget({ period }: { period: string }) {
             ) : (
               <span />
             )}
-            {adminPersonSlug ? (
-              <Link
-                className={dashboardWidgetFooterNavigationLinkClassName}
-                search={{ people: adminPersonSlug, period, type: "expense" }}
-                to="/transactions"
-              >
-                Ver despesas <ArrowRight aria-hidden="true" className="size-3.5" />
-              </Link>
-            ) : null}
+            <Link
+              className={dashboardWidgetFooterNavigationLinkClassName}
+              search={{ period, type: "expense" }}
+              to="/transactions"
+            >
+              Ver despesas <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
           </div>
         ) : undefined
       }
@@ -120,7 +116,6 @@ export function PaymentMethodsWidget({ period }: { period: string }) {
 function buildItems(
   paymentMethods: DashboardExpenseDistributionOutput["paymentMethods"],
   period: string,
-  adminPersonSlug?: string,
 ): ExpenseDistributionListItem[] {
   return paymentMethods.map((paymentMethod) => {
     const Icon = paymentMethodIcons[paymentMethod.key];
@@ -129,9 +124,7 @@ function buildItems(
       ...paymentMethod,
       icon: <Icon aria-hidden="true" />,
       label: paymentMethodLabels[paymentMethod.key],
-      search: adminPersonSlug
-        ? { paymentMethod: paymentMethod.key, people: adminPersonSlug, period, type: "expense" }
-        : undefined,
+      search: { paymentMethod: paymentMethod.key, period, type: "expense" },
     };
   });
 }
