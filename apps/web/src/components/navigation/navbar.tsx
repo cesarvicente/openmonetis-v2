@@ -10,7 +10,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { switchAdvisorAccount } from "@/features/advisors/advisors.api";
-import { AdvisorModeBanner } from "@/features/advisors/components/advisor-mode-banner";
 import { useActiveAccount } from "@/features/advisors/useActiveAccount";
 import { NotificationPanel } from "@/features/notifications/components/notification-panel";
 import { ReleaseNotice } from "@/features/releases/components/release-notice";
@@ -183,7 +182,6 @@ export function Navbar() {
         setMobileNavigationOpen={setMobileNavigationOpen}
       />
       <div aria-hidden="true" className="h-16" />
-      <AdvisorModeBanner />
       <ReleaseNotice enabled={Boolean(user)} />
       <CalculatorDialog onOpenChange={setCalculatorOpen} open={calculatorOpen} />
     </>
