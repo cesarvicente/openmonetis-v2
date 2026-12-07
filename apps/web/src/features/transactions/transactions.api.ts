@@ -213,6 +213,8 @@ export const settleTransactions = (input: {
   settledDate?: string;
   settledAmount?: number;
   accountId?: string;
+  discount?: boolean;
+  settlementNote?: string | null;
   surplusDestination?: ReimbursementSurplusDestination;
 }) =>
   request<{ ids: string[]; isSettled: boolean }>("/transactions/settlement", {
@@ -226,6 +228,8 @@ export const settleRecurringOccurrence = (input: {
   settledDate?: string;
   settledAmount?: number;
   accountId?: string;
+  discount?: boolean;
+  settlementNote?: string | null;
 }) =>
   request<typeof input>("/transactions/recurring-occurrences/settlement", {
     method: "PATCH",

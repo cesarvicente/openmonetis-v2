@@ -133,6 +133,8 @@ export type TransactionCreateRecord = Omit<
   | "updatedAt"
   | "settledAmount"
   | "settledDate"
+  | "settledWithDiscount"
+  | "settlementNote"
   | "dueDateAdjustment"
   | "frozenDueDate"
   | "dueDateRuleExcluded"
@@ -530,6 +532,8 @@ const transactionColumns = {
   plannedAmount: transactions.amount,
   settledAmount: transactions.settledAmount,
   settledDate: transactions.settledDate,
+  settledWithDiscount: transactions.settledWithDiscount,
+  settlementNote: transactions.settlementNote,
   purchaseDate: transactions.purchaseDate,
   period: transactions.period,
   accountId: transactions.accountId,
@@ -1221,6 +1225,9 @@ export async function listSettledRecurringBoletoOccurrencesByPaymentDateForUser(
     );
 }
 
+/** Discount and payment notes of a settlement; notes left undefined keep the current ones. */
+export type SettlementDetails = { discount?: boolean; note?: string | null };
+
 export async function settleRecurringOccurrenceForUser(
   recurringRuleId: string,
   purchaseDate: Date,
@@ -1229,6 +1236,7 @@ export async function settleRecurringOccurrenceForUser(
   settledDate: Date | null,
   accountId?: string,
   amount?: number,
+  details: SettlementDetails = {},
 ) {
   return settleRecurringTransaction({
     id: recurringRuleId,
@@ -1238,6 +1246,7 @@ export async function settleRecurringOccurrenceForUser(
     date: settledDate ?? new Date(),
     accountId,
     amount,
+    ...details,
   });
 }
 
@@ -2112,6 +2121,7 @@ export async function settleTransactionsForUser(
   boletoPaymentDate: Date,
   settledAmount?: number,
   accountId?: string,
+  details: SettlementDetails = {},
 ) {
   if (!ids.length) return [];
   const targetRows = await db
@@ -2126,6 +2136,7 @@ export async function settleTransactionsForUser(
       date: boletoPaymentDate,
       amount: settledAmount,
       accountId,
+      ...details,
     });
   if (settledAmount !== undefined || targetRows.some((row) => row.type !== "transfer"))
     throw new SettlementError("SETTLEMENT_UNSUPPORTED");

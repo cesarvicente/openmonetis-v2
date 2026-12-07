@@ -527,11 +527,23 @@ export const UpdateRecurringRuleQuerySchema = z
   })
   .openapi("UpdateRecurringRuleQuery");
 export const BulkTransactionsInputSchema = z.object({ ids: z.array(z.uuid()).min(1).max(500) });
+/** Fields of the payment itself, sent with a settlement. */
+const settlementDetailsShape = {
+  discount: z.boolean().optional().openapi({
+    description:
+      "The amount paid below the expected one is a discount (e.g. paying early). Requires a single item and a smaller settledAmount.",
+  }),
+  settlementNote: z.string().trim().max(1000).nullable().optional().openapi({
+    description:
+      "Notes about the payment, apart from the transaction notes. Omit to keep the current ones; undoing the settlement keeps them.",
+  }),
+};
 export const SettleTransactionsInputSchema = BulkTransactionsInputSchema.extend({
   isSettled: z.boolean(),
   settledDate: dateSchema.optional(),
   settledAmount: z.number().positive().max(999_999_999.99).multipleOf(0.01).optional(),
   accountId: z.uuid().optional(),
+  ...settlementDetailsShape,
   surplusDestination: z.enum(reimbursementSurplusDestinations).optional().openapi({
     description:
       "Where the amount above a reimbursement goes: regular income or the next pending reimbursement of the same expense. Required only when there is a next one.",
@@ -542,6 +554,9 @@ export const PartialPaymentInputSchema = z
     amount: z.number().positive().max(999_999_999.99).multipleOf(0.01),
     date: dateSchema,
     accountId: z.uuid(),
+    note: z.string().trim().max(1000).nullable().optional().openapi({
+      description: "Notes about this payment.",
+    }),
   })
   .openapi("PartialPaymentInput");
 export const RecurringPartialPaymentInputSchema = PartialPaymentInputSchema.extend({
@@ -562,6 +577,7 @@ export const PartialPaymentOutputSchema = z
     accountId: z.uuid().nullable(),
     accountName: z.string().nullable(),
     accountLogo: z.string().nullable(),
+    note: z.string().nullable(),
   })
   .openapi("PartialPayment");
 export const PartialPaymentsOutputSchema = z
@@ -605,6 +621,7 @@ export const SettleRecurringOccurrenceInputSchema = z.object({
   settledDate: dateSchema.optional(),
   settledAmount: z.number().positive().max(999_999_999.99).multipleOf(0.01).optional(),
   accountId: z.uuid().optional(),
+  ...settlementDetailsShape,
 });
 
 export const PreviewTransactionImportInputSchema = z
@@ -795,6 +812,13 @@ export const TransactionOutputSchema = z
     plannedAmount: z.number().nonnegative().optional(),
     settledAmount: z.number().nonnegative().nullable().optional(),
     settledDate: dateSchema.nullable().optional(),
+    settledWithDiscount: z.boolean().optional(),
+    settlementDiscount: z.number().positive().nullable().optional().openapi({
+      description: "Discount obtained when the payment was registered as a discount.",
+    }),
+    settlementNote: z.string().nullable().optional().openapi({
+      description: "Notes about the payment, kept even after the settlement is undone.",
+    }),
     allocation: z
       .object({
         personId: z.string().uuid(),

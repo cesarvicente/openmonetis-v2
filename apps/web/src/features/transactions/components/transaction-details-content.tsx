@@ -126,6 +126,15 @@ export function TransactionDetailsContent({
                 currency: "BRL",
               })}
             />
+            {detail.settlementDiscount ? (
+              <DetailRow
+                label="Desconto"
+                value={detail.settlementDiscount.toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                })}
+              />
+            ) : null}
             <DetailRow
               label="Data efetiva da baixa"
               value={detail.settledDate ? formatDate(detail.settledDate) : "Não informada"}
@@ -312,6 +321,17 @@ export function TransactionDetailsContent({
           </SectionTitle>
           <p className="whitespace-pre-wrap wrap-break-word rounded-xl border p-3 text-sm leading-relaxed">
             {detail.note}
+          </p>
+        </section>
+      ) : null}
+
+      {detail.isSettled && detail.settlementNote ? (
+        <section aria-labelledby="transaction-details-settlement-note" className="grid gap-2">
+          <SectionTitle icon={<FileText />} id="transaction-details-settlement-note">
+            {detail.type === "income" ? "Observações do recebimento" : "Observações do pagamento"}
+          </SectionTitle>
+          <p className="whitespace-pre-wrap wrap-break-word rounded-xl border p-3 text-sm leading-relaxed">
+            {detail.settlementNote}
           </p>
         </section>
       ) : null}

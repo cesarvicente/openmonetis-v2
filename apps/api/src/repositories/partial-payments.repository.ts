@@ -24,6 +24,7 @@ export type PartialPaymentRecordInput = {
   amount: number;
   date: string;
   accountId: string;
+  note?: string | null;
 };
 
 function toDate(value: string) {
@@ -88,6 +89,7 @@ async function insertPartialPayment(tx: DatabaseTransaction, input: PartialPayme
       dueDate: parent.dueDate,
       dueDateRuleExcluded: true,
       isSettled: true,
+      settlementNote: input.note ?? null,
       isGuaranteed: parent.isGuaranteed,
       reimbursementSourceId: parent.reimbursementSourceId,
       reimbursementSeriesId: parent.reimbursementSeriesId,
@@ -161,6 +163,7 @@ export async function listPartialPaymentsForUser(transactionId: string, userId: 
       accountId: transactions.accountId,
       accountName: financialAccounts.name,
       accountLogo: financialAccounts.logo,
+      note: transactions.settlementNote,
     })
     .from(transactions)
     .leftJoin(

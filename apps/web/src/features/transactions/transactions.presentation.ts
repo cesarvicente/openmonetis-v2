@@ -370,6 +370,8 @@ const transactionMutationErrorMessages: Record<string, string> = {
   SETTLEMENT_UNSUPPORTED: "Use o fluxo de pagamento correspondente a este lançamento.",
   SETTLEMENT_ACCOUNT_NOT_FOUND: "Escolha uma conta ativa para registrar a baixa.",
   INVALID_SETTLEMENT_AMOUNT: "Informe um valor maior que zero, com até duas casas decimais.",
+  SETTLEMENT_DISCOUNT_REQUIRES_LOWER_AMOUNT:
+    "O desconto vale apenas para um valor menor que o previsto, em um lançamento por vez.",
   RECURRING_NO_FUTURE_OCCURRENCE: "Não há próximas ocorrências dentro da data final configurada.",
   REIMBURSEMENT_RECEIVED:
     "O reembolso desta despesa já foi recebido. Desfaça o recebimento antes de alterar.",
@@ -549,6 +551,13 @@ export function getTransactionRemovalWarnings(
   return warnings;
 }
 
+/** Label under an amount paid differently from the planned one. */
+export function getSettledAmountLabel(transaction: Pick<TransactionOutput, "settlementDiscount">) {
+  return transaction.settlementDiscount
+    ? `Desconto de ${formatCurrency(transaction.settlementDiscount)}`
+    : "Valor ajustado";
+}
+
 /** A smaller amount settles the whole transaction, so it needs confirmation. */
 export function getLowerSettlementConfirmation(input: {
   type: "income" | "expense";
@@ -559,8 +568,9 @@ export function getLowerSettlementConfirmation(input: {
   const amount = formatCurrency(input.amount);
   return {
     title: income ? "Você está recebendo um valor menor" : "Você está pagando um valor menor",
-    description: `O previsto é ${formatCurrency(input.plannedAmount)} e você informou ${amount}. Se quitar, o lançamento será reajustado para ${amount} e nada ficará em aberto. Se o restante ainda será ${income ? "recebido" : "pago"}, registre como parcial.`,
+    description: `O previsto é ${formatCurrency(input.plannedAmount)} e você informou ${amount}. Se quitar, o lançamento será reajustado para ${amount} e nada ficará em aberto. Se a diferença foi um desconto, como ao ${income ? "receber" : "pagar"} antes do prazo, considere como desconto. Se o restante ainda será ${income ? "recebido" : "pago"}, registre como parcial.`,
     confirm: `Quitar com ${amount}`,
+    discount: "Considerar como desconto",
     partial: "Registrar como parcial",
   };
 }

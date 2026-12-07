@@ -232,6 +232,13 @@
       "when": 1796146078259,
       "tag": "0032_personal_care_category",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796662898565,
+      "tag": "0033_settlement_discount_and_note",
+      "breakpoints": true
     }
   ]
 }

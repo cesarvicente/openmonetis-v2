@@ -75,6 +75,11 @@ export function TransactionPartialPaymentsSection({
                 <span className="block truncate text-muted-foreground text-xs">
                   {payment.accountName ?? "Sem conta"}
                 </span>
+                {payment.note ? (
+                  <span className="block whitespace-pre-wrap wrap-break-word text-muted-foreground text-xs">
+                    {payment.note}
+                  </span>
+                ) : null}
               </span>
               <span className="flex shrink-0 items-center gap-1">
                 <MoneyValue amount={payment.amount} className="font-medium text-sm" />

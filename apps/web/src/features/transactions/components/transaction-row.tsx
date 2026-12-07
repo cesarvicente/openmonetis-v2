@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import {
   formatInstallmentPurchaseTotal,
   formatPaymentMethodTable,
+  getSettledAmountLabel,
   isTransactionLocked,
   paymentMethodIcons,
   transactionConditionIcons,
@@ -219,7 +220,7 @@ export function TransactionRow({
             className="block text-muted-foreground text-xs"
             title={`Previsto total: ${transaction.plannedAmount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
           >
-            Valor ajustado
+            {getSettledAmountLabel(transaction)}
           </span>
         ) : null}
       </TableCell>

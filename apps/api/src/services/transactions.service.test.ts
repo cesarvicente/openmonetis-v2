@@ -1442,6 +1442,8 @@ function transactionFixture(
     transferId: null,
     recurringRuleId: null,
     isSettled: false,
+    settledWithDiscount: false,
+    settlementNote: null,
     note: null,
     importSourceFingerprint: null,
     importExternalId: null,

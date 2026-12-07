@@ -13,6 +13,7 @@ import { getLowerSettlementConfirmation } from "../transactions.presentation";
 export function TransactionLowerSettlementDialog({
   amount,
   onConfirm,
+  onDiscount,
   onOpenChange,
   onPartial,
   open,
@@ -21,6 +22,7 @@ export function TransactionLowerSettlementDialog({
 }: {
   amount: number;
   onConfirm: () => void;
+  onDiscount: () => void;
   onOpenChange: (open: boolean) => void;
   onPartial: () => void;
   open: boolean;
@@ -37,7 +39,6 @@ export function TransactionLowerSettlementDialog({
           <AlertDialogDescription>{confirmation.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Voltar</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               onOpenChange(false);
@@ -48,6 +49,15 @@ export function TransactionLowerSettlementDialog({
             {confirmation.partial}
           </AlertDialogAction>
           <AlertDialogAction
+            onClick={() => {
+              onOpenChange(false);
+              onDiscount();
+            }}
+            variant="outline"
+          >
+            {confirmation.discount}
+          </AlertDialogAction>
+          <AlertDialogAction
             className="col-span-2"
             onClick={() => {
               onOpenChange(false);
@@ -56,6 +66,7 @@ export function TransactionLowerSettlementDialog({
           >
             {confirmation.confirm}
           </AlertDialogAction>
+          <AlertDialogCancel className="col-span-2">Voltar</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

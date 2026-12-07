@@ -17,6 +17,8 @@ valores previsto e efetivo, e a lista indica “Valor ajustado” quando são di
 | `settledAmount` | Valor efetivo opcional, positivo e decimal, com até duas casas; quando omitido na confirmação, usa o previsto. |
 | `settledDate` | Data efetiva opcional, sem datas futuras; quando omitida na confirmação, usa o dia atual no Brasil. |
 | `accountId` | Conta da baixa, opcional; quando informada, precisa pertencer ao usuário e estar disponível. |
+| `discount` | A diferença abaixo do previsto é desconto (por exemplo, pagamento antecipado), não reajuste. Exige um único lançamento e `settledAmount` menor que o previsto (`SETTLEMENT_DISCOUNT_REQUIRES_LOWER_AMOUNT`). |
+| `settlementNote` | Observações do pagamento, separadas das observações do lançamento. Omitido mantém as atuais; texto vazio apaga. |
 
 `PATCH /transactions/settlement` recebe `ids` e os campos de baixa. Para uma ocorrência recorrente,
 `PATCH /transactions/recurring-occurrences/settlement` recebe `recurringRuleId`, `purchaseDate`
@@ -46,6 +48,15 @@ nas faturas.
 A lista prioriza contas pendentes por vencimento e mantém as pagas ao final. Avisos de vencimento
 usam a mesma fonte. O filtro `payables=true` de `/transactions` reproduz esse recorte e pode ser
 combinado com `settlement=unpaid`.
+
+Ao pagar ou receber menos que o previsto, a tela oferece três caminhos: registrar como parcial,
+considerar como desconto ou quitar com o valor menor (reajuste). O desconto fica em
+`settled_with_discount` e aparece como “Desconto de R$ X” na lista e nos detalhes, em vez de “Valor
+ajustado”; o valor efetivo é o mesmo nos dois casos.
+
+As observações do pagamento ficam em `settlement_note`, no lançamento ou na ocorrência recorrente, e
+nos detalhes aparecem enquanto ele estiver pago. Desfazer a baixa mantém as observações e a próxima
+baixa abre com elas preenchidas. Cada pagamento parcial guarda as suas (`note`).
 
 Uma baixa quita o lançamento, mesmo quando o valor efetivo difere do previsto. Para deixar o restante
 em aberto, use o [pagamento parcial](reimbursements.md#pagamentos-parciais). Cartão de crédito usa o

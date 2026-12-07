@@ -18,6 +18,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { formatCurrency } from "@/lib/money-presentation";
 import { getTransactionMutationErrorMessage } from "../transactions.presentation";
 import { linkedReimbursementsQueryOptions } from "../transactions.queries";
@@ -36,14 +37,23 @@ export type SettlementTarget = {
   /** A reimbursement asks where to place what was received above it. */
   reimbursementId?: string;
   partiallyPaid?: boolean;
+  /** Notes of an earlier payment, kept after it was undone. */
+  settlementNote?: string | null;
 };
 export type SettlementValues = {
   settledDate: string;
   settledAmount?: number;
   accountId: string;
+  discount?: boolean;
+  settlementNote: string | null;
   surplusDestination?: ReimbursementSurplusDestination;
 };
-export type PartialSettlementValues = { amount: number; date: string; accountId: string };
+export type PartialSettlementValues = {
+  amount: number;
+  date: string;
+  accountId: string;
+  note: string | null;
+};
 
 export function TransactionSettlementDialog({
   target,
@@ -90,6 +100,7 @@ export function TransactionSettlementDialog({
       settledDate: getCurrentDateInBrazil(),
       amount: String(target.plannedAmount),
       partial: false,
+      note: target.settlementNote ?? "",
       accountId:
         accounts.find((account) => account.id === target.accountId && !account.isArchived)?.id ??
         accounts.find((account) => !account.isArchived)?.id ??
@@ -113,7 +124,14 @@ export function TransactionSettlementDialog({
           toast.error("O valor parcial deve ser menor que o previsto.");
           return;
         }
-        await run(() => onPartial({ amount, date: value.settledDate, accountId: value.accountId }));
+        await run(() =>
+          onPartial({
+            amount,
+            date: value.settledDate,
+            accountId: value.accountId,
+            note: value.note.trim() || null,
+          }),
+        );
         return;
       }
       if (!multiple && amount < target.plannedAmount) {
@@ -128,12 +146,17 @@ export function TransactionSettlementDialog({
     },
   });
 
-  function buildValues(surplusDestination?: ReimbursementSurplusDestination): SettlementValues {
-    const { accountId, amount, settledDate } = form.state.values;
+  function buildValues(
+    surplusDestination?: ReimbursementSurplusDestination,
+    discount?: boolean,
+  ): SettlementValues {
+    const { accountId, amount, note, settledDate } = form.state.values;
     return {
       settledDate,
       settledAmount: multiple ? undefined : Number(amount),
       accountId,
+      settlementNote: note.trim() || null,
+      ...(discount ? { discount } : {}),
       ...(surplusDestination ? { surplusDestination } : {}),
     };
   }
@@ -251,6 +274,23 @@ export function TransactionSettlementDialog({
               </div>
             )}
           </form.Field>
+          <form.Field name="note">
+            {(field) => (
+              <div className="grid gap-2">
+                <Label htmlFor={`${id}-note`}>
+                  {income ? "Observações do recebimento" : "Observações do pagamento"}
+                </Label>
+                <Textarea
+                  id={`${id}-note`}
+                  maxLength={1000}
+                  placeholder="Opcional"
+                  rows={2}
+                  value={field.state.value}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                />
+              </div>
+            )}
+          </form.Field>
           {target.divided ? (
             <p className="text-muted-foreground text-xs">
               O valor efetivo será dividido proporcionalmente entre as pessoas. Confira o valor
@@ -263,6 +303,7 @@ export function TransactionSettlementDialog({
                 <TransactionLowerSettlementDialog
                   amount={Number(amount)}
                   onConfirm={() => run(() => onConfirm(buildValues()))}
+                  onDiscount={() => run(() => onConfirm(buildValues(undefined, true)))}
                   onOpenChange={setLowerOpen}
                   onPartial={() =>
                     run(() =>
@@ -270,6 +311,7 @@ export function TransactionSettlementDialog({
                         amount: Number(amount),
                         date: form.state.values.settledDate,
                         accountId: form.state.values.accountId,
+                        note: form.state.values.note.trim() || null,
                       }),
                     )
                   }

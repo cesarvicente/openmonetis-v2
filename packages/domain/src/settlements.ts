@@ -15,6 +15,8 @@ export type OccurrenceOverride = {
   settledDate?: string | null;
   accountId?: string | null;
   allocations?: SettlementAllocation[] | null;
+  withDiscount?: boolean | null;
+  note?: string | null;
 };
 export type SettlementAwareRule = import("./recurring-expenses").DatedRecurringRule & {
   occurrenceOverrides?: Record<string, OccurrenceOverride>;
@@ -33,6 +35,8 @@ export function planSettlement(input: {
   date: string;
   today: string;
   allocations: Array<{ personId: string; amount: string | number; role?: "admin" | "external" }>;
+  /** What was paid below the expected amount is a discount (e.g. paying early), not an adjustment. */
+  discount?: boolean;
 }) {
   if (input.date > input.today) throw new SettlementError("SETTLEMENT_DATE_FUTURE");
   const absolute = input.amount ?? Math.abs(Number(input.expectedAmount));
@@ -43,6 +47,8 @@ export function planSettlement(input: {
     absolute > 999_999_999.99
   )
     throw new SettlementError("INVALID_SETTLEMENT_AMOUNT");
+  if (input.discount && toCents(absolute) >= toCents(Math.abs(Number(input.expectedAmount))))
+    throw new SettlementError("SETTLEMENT_DISCOUNT_REQUIRES_LOWER_AMOUNT");
   const sign = Number(input.expectedAmount) < 0 ? -1 : 1;
   if (!input.allocations.length) throw new SettlementError("INVALID_SETTLEMENT_ALLOCATION");
   let amounts: number[];
@@ -61,6 +67,7 @@ export function planSettlement(input: {
   return {
     amount: ((sign * Math.round(absolute * 100)) / 100).toFixed(2),
     settledDate: input.date,
+    withDiscount: Boolean(input.discount),
     allocations: input.allocations.map((share, index) => ({
       personId: share.personId,
       role: share.role,
@@ -128,4 +135,14 @@ export function getOccurrenceAmount(
     return allocation ? Number(allocation.amount) : 0;
   }
   return Number(state.amount);
+}
+/** The discount obtained on a settlement, or null when it was not paid as a discount. */
+export function getSettlementDiscount(input: {
+  plannedAmount: number;
+  settledAmount: number | null;
+  withDiscount: boolean;
+}) {
+  if (!input.withDiscount || input.settledAmount === null) return null;
+  const cents = toCents(Math.abs(input.plannedAmount)) - toCents(Math.abs(input.settledAmount));
+  return cents > 0 ? cents / 100 : null;
 }

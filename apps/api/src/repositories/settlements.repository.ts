@@ -57,7 +57,7 @@ export function requiresSettlementSql(personRole: SQLWrapper) {
 export const effectiveSplitAmountSql = sql<string>`coalesce(${transactionSplits.settledAmount}, ${transactionSplits.amount})`;
 export const recurringOccurrenceOverridesSql = sql<
   Record<string, OccurrenceOverride>
->`coalesce((select jsonb_object_agg(to_char(o.purchase_date, 'YYYY-MM-DD'), jsonb_build_object('isSettled', o.is_settled, 'frozenDueDate', to_char(o.frozen_due_date, 'YYYY-MM-DD'), 'dueDateAdjustment', o.due_date_adjustment, 'dueDateRuleExcluded', o.due_date_rule_excluded, 'amount', o.settled_amount, 'settledDate', to_char(o.settled_date, 'YYYY-MM-DD'), 'accountId', o.account_id, 'allocations', o.settled_allocations)) from recurring_transaction_occurrences o where o.user_id = "recurring_transaction_rules"."user_id" and o.recurring_series_id = "recurring_transaction_rules"."series_id"), '{}'::jsonb)`.as(
+>`coalesce((select jsonb_object_agg(to_char(o.purchase_date, 'YYYY-MM-DD'), jsonb_build_object('isSettled', o.is_settled, 'frozenDueDate', to_char(o.frozen_due_date, 'YYYY-MM-DD'), 'dueDateAdjustment', o.due_date_adjustment, 'dueDateRuleExcluded', o.due_date_rule_excluded, 'amount', o.settled_amount, 'settledDate', to_char(o.settled_date, 'YYYY-MM-DD'), 'accountId', o.account_id, 'allocations', o.settled_allocations, 'withDiscount', o.settled_with_discount, 'note', o.settlement_note)) from recurring_transaction_occurrences o where o.user_id = "recurring_transaction_rules"."user_id" and o.recurring_series_id = "recurring_transaction_rules"."series_id"), '{}'::jsonb)`.as(
   "occurrence_overrides",
 );
 
@@ -68,6 +68,10 @@ export async function settlePersistedTransactions(input: {
   date: Date;
   amount?: number;
   accountId?: string;
+  /** Paid below the expected amount as a discount. */
+  discount?: boolean;
+  /** Notes about the payment; undefined keeps the current ones. Undoing always keeps them. */
+  note?: string | null;
 }) {
   return db.transaction(async (tx) => {
     const dueDateVersions = await tx
@@ -159,6 +163,7 @@ export async function settlePersistedTransactions(input: {
             allocations: shares.length
               ? shares
               : [{ personId: row.personId, amount: row.amount, role: owner[0]?.role }],
+            discount: input.discount,
           })
         : null;
       await tx.insert(settlementEvents).values({
@@ -200,6 +205,8 @@ export async function settlePersistedTransactions(input: {
           isSettled: input.isSettled,
           settledAmount: plan?.amount ?? null,
           settledDate: plan ? input.date : null,
+          settledWithDiscount: plan?.withDiscount ?? false,
+          ...(input.isSettled && input.note !== undefined ? { settlementNote: input.note } : {}),
           ...(input.isSettled
             ? input.accountId
               ? { accountId: input.accountId }
@@ -241,6 +248,10 @@ export async function settleRecurringTransaction(input: {
   date: Date;
   amount?: number;
   accountId?: string;
+  /** Paid below the expected amount as a discount. */
+  discount?: boolean;
+  /** Notes about the payment; undefined keeps the current ones. Undoing always keeps them. */
+  note?: string | null;
 }) {
   return db.transaction(async (tx) => {
     const versions = await lockRecurringVersionsForUser(tx, input.id, input.userId);
@@ -319,6 +330,7 @@ export async function settleRecurringTransaction(input: {
           allocations: shares.length
             ? shares
             : [{ personId: rule.personId, amount: rule.amount, role: owner?.role }],
+          discount: input.discount,
         })
       : null;
     await tx.insert(settlementEvents).values({
@@ -370,6 +382,11 @@ export async function settleRecurringTransaction(input: {
       settledDate: plan ? input.date : null,
       settledAmount: plan?.amount ?? null,
       settledAllocations: plan?.allocations ?? null,
+      settledWithDiscount: plan?.withDiscount ?? false,
+      settlementNote:
+        input.isSettled && input.note !== undefined
+          ? input.note
+          : (previous?.settlementNote ?? null),
       accountId: input.isSettled
         ? (input.accountId ?? previous?.accountId ?? rule.accountId)
         : null,

@@ -829,6 +829,10 @@ export const transactions = pgTable(
     amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
     settledAmount: numeric("settled_amount", { precision: 12, scale: 2 }),
     settledDate: date("settled_date", { mode: "date" }),
+    // Paid below the planned amount as a discount (e.g. paying early), not as an adjustment.
+    settledWithDiscount: boolean("settled_with_discount").notNull().default(false),
+    // Notes about the payment itself; kept when the settlement is undone.
+    settlementNote: text("settlement_note"),
     purchaseDate: date("purchase_date", { mode: "date" }).notNull(),
     period: varchar("period", { length: 7 }).notNull(),
     accountId: uuid("account_id").references(() => financialAccounts.id, { onDelete: "restrict" }),
@@ -1719,6 +1723,8 @@ export const recurringTransactionOccurrences = pgTable(
     autoSettledAt: timestamp("auto_settled_at"),
     settledAmount: numeric("settled_amount", { precision: 12, scale: 2 }),
     settledDate: date("settled_date", { mode: "date" }),
+    settledWithDiscount: boolean("settled_with_discount").notNull().default(false),
+    settlementNote: text("settlement_note"),
     settledAllocations:
       jsonb("settled_allocations").$type<
         Array<{ personId: string; amount: string; role?: "admin" | "external" }>

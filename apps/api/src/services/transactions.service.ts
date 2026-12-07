@@ -28,7 +28,11 @@ import {
   canChangeReimbursementDueDate,
   type ReimbursementSurplusDestination,
 } from "@openmonetis/domain/reimbursements";
-import { getOccurrenceAmount, SettlementError } from "@openmonetis/domain/settlements";
+import {
+  getOccurrenceAmount,
+  getSettlementDiscount,
+  SettlementError,
+} from "@openmonetis/domain/settlements";
 import { matchesTransactionTags } from "@openmonetis/domain/tags";
 import type { ImportedStatement, ImportedTransaction } from "@openmonetis/domain/transactions";
 import {
@@ -102,6 +106,7 @@ import type {
   RecurringRuleWithRelations,
   ReimbursementSourceRecord,
   ReimbursementSummaryRecord,
+  SettlementDetails,
   TransactionCreateRecord,
   TransactionUpdateRecord,
   TransactionWithRelations,
@@ -479,6 +484,13 @@ export function createTransactionsService(
       settledAmount:
         transaction.settledAmount == null ? null : Math.abs(Number(transaction.settledAmount)),
       settledDate: transaction.settledDate ? toDateString(transaction.settledDate) : null,
+      ...toSettlementDetails({
+        isSettled: transaction.isSettled === true,
+        plannedAmount: Number(transaction.plannedAmount ?? transaction.amount),
+        settledAmount: transaction.settledAmount == null ? null : Number(transaction.settledAmount),
+        withDiscount: transaction.settledWithDiscount ?? false,
+        note: transaction.settlementNote ?? null,
+      }),
       allocation: null,
       purchaseDate: toDateString(transaction.purchaseDate),
       postingDate: deriveTransactionPostingDate({
@@ -559,6 +571,26 @@ export function createTransactionsService(
     };
   }
 
+  /** Discount and notes of the payment; the notes stay after the settlement is undone. */
+  function toSettlementDetails(input: {
+    isSettled: boolean;
+    plannedAmount: number;
+    settledAmount: number | null;
+    withDiscount: boolean;
+    note: string | null;
+  }) {
+    const withDiscount = input.isSettled && input.withDiscount;
+    return {
+      settledWithDiscount: withDiscount,
+      settlementDiscount: getSettlementDiscount({
+        plannedAmount: input.plannedAmount,
+        settledAmount: input.settledAmount,
+        withDiscount,
+      }),
+      settlementNote: input.note,
+    };
+  }
+
   function toPartialPayment(transaction: TransactionWithRelations) {
     const paidCents = Math.round(Math.abs(Number(transaction.partialPaidAmount ?? 0)) * 100);
     if (paidCents === 0) return null;
@@ -595,6 +627,13 @@ export function createTransactionsService(
       settledAmount:
         actual?.isSettled && actual.amount != null ? Math.abs(Number(actual.amount)) : null,
       settledDate: actual?.isSettled ? (actual.settledDate ?? null) : null,
+      ...toSettlementDetails({
+        isSettled: actual?.isSettled === true,
+        plannedAmount: Number(rule.amount),
+        settledAmount: actual?.amount == null ? null : Number(actual.amount),
+        withDiscount: actual?.withDiscount ?? false,
+        note: actual?.note ?? null,
+      }),
       allocation: null,
       purchaseDate,
       postingDate: deriveTransactionPostingDate({
@@ -2823,13 +2862,19 @@ export function createTransactionsService(
         accountId: payment.accountId,
         accountName: payment.accountName,
         accountLogo: payment.accountLogo,
+        note: payment.note,
       })),
     };
   }
 
   async function registerPartialPayment(id: string, input: PartialPaymentInput, userId: string) {
     const payment = await translateTransferBalanceError(() =>
-      insertPartialPaymentForUser({ ...input, transactionId: id, userId }),
+      insertPartialPaymentForUser({
+        ...input,
+        note: normalizeNullableText(input.note),
+        transactionId: id,
+        userId,
+      }),
     );
     if (!payment) throw notFound("Transaction not found", "TRANSACTION_NOT_FOUND");
     return listPartialPayments(id, userId);
@@ -2886,7 +2931,7 @@ export function createTransactionsService(
     }
     return registerPartialPayment(
       materialized.id,
-      { amount: input.amount, date: input.date, accountId: input.accountId },
+      { amount: input.amount, date: input.date, accountId: input.accountId, note: input.note },
       userId,
     );
   }
@@ -3015,7 +3060,14 @@ export function createTransactionsService(
     settledAmount?: number,
     settlementAccountId?: string,
     surplusDestination?: ReimbursementSurplusDestination,
+    { discount, note }: SettlementDetails = {},
   ): Promise<{ ids: string[]; isSettled: boolean }> {
+    const details = {
+      discount,
+      note: note === undefined ? undefined : normalizeNullableText(note),
+    };
+    if (details.discount && (ids.length !== 1 || settledAmount === undefined))
+      throw badRequest("Invalid settlement", "SETTLEMENT_DISCOUNT_REQUIRES_LOWER_AMOUNT");
     if (settlementAccountId) {
       const account = await findAccountByIdForUser(settlementAccountId, userId);
       if (!account || account.isArchived) throw notFound("Account not found", "ACCOUNT_NOT_FOUND");
@@ -3072,6 +3124,7 @@ export function createTransactionsService(
         toDate(settledDate ?? getCurrentDateInBrazil()),
         settledAmount,
         settlementAccountId,
+        details,
       ),
     );
     if (settled.length !== new Set(ids).size)
@@ -3087,7 +3140,14 @@ export function createTransactionsService(
     settledDate?: string,
     settledAmount?: number,
     settlementAccountId?: string,
+    { discount, note }: SettlementDetails = {},
   ) {
+    const details = {
+      discount,
+      note: note === undefined ? undefined : normalizeNullableText(note),
+    };
+    if (details.discount && settledAmount === undefined)
+      throw badRequest("Invalid settlement", "SETTLEMENT_DISCOUNT_REQUIRES_LOWER_AMOUNT");
     if (settlementAccountId) {
       const account = await findAccountByIdForUser(settlementAccountId, userId);
       if (!account || account.isArchived) throw notFound("Account not found", "ACCOUNT_NOT_FOUND");
@@ -3122,6 +3182,7 @@ export function createTransactionsService(
         toDate(settledDate ?? getCurrentDateInBrazil()),
         settlementAccountId,
         settledAmount,
+        details,
       ),
     );
     if (!occurrence) throw notFound("Recurring rule not found", "RECURRING_RULE_NOT_FOUND");

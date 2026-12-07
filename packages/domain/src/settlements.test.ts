@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getOccurrenceAmount,
+  getSettlementDiscount,
   planPartialPayment,
   planSettlement,
   SettlementError,
@@ -175,4 +176,26 @@ test("a partial payment takes its share from each person and keeps the rest pend
   reject(100, "2026-11-20", "PARTIAL_PAYMENT_NOT_PARTIAL");
   reject(0, "2026-11-20", "INVALID_SETTLEMENT_AMOUNT");
   reject(10, "2026-11-24", "SETTLEMENT_DATE_FUTURE");
+});
+
+test("a discount needs an amount below the expected one and reports the difference", () => {
+  const base = {
+    expectedAmount: "-100.00",
+    date: "2026-01-10",
+    today: "2026-01-10",
+    allocations: [{ personId: "p", amount: "-100.00" }],
+  };
+  assert.equal(planSettlement({ ...base, amount: 90, discount: true }).withDiscount, true);
+  assert.equal(planSettlement({ ...base, amount: 90 }).withDiscount, false);
+  assert.throws(() => planSettlement({ ...base, amount: 100, discount: true }), {
+    code: "SETTLEMENT_DISCOUNT_REQUIRES_LOWER_AMOUNT",
+  });
+  assert.equal(
+    getSettlementDiscount({ plannedAmount: 100, settledAmount: 92.55, withDiscount: true }),
+    7.45,
+  );
+  assert.equal(
+    getSettlementDiscount({ plannedAmount: 100, settledAmount: 92.55, withDiscount: false }),
+    null,
+  );
 });

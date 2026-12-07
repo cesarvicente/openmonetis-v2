@@ -27,7 +27,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { EstablishmentLogo } from "@/features/establishments/components/establishment-logo";
 import { TransactionTags } from "@/features/tags/components/transaction-tags";
 import { cn } from "@/lib/utils";
-import { formatCompactDate } from "../transactions.presentation";
+import { formatCompactDate, getSettledAmountLabel } from "../transactions.presentation";
 import { useTransactionSelection } from "../useTransactionSelection";
 import { MobileTransactionCardInvoiceRow } from "./transaction-card-invoice-row";
 import { TransactionDueDate } from "./transaction-due-date";
@@ -358,7 +358,7 @@ function MobileTransactionRow({
                 className="block text-muted-foreground text-xs"
                 title={`Previsto total: ${transaction.plannedAmount.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`}
               >
-                Valor ajustado
+                {getSettledAmountLabel(transaction)}
               </span>
             ) : null}
           </span>

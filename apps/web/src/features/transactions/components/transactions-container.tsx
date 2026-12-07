@@ -214,6 +214,7 @@ export function TransactionsContainer({
               reimbursementId:
                 ids.length === 1 && item.origin === "reimbursement" ? ids[0] : undefined,
               partiallyPaid: Boolean(item.partialPayment),
+              settlementNote: ids.length === 1 ? item.settlementNote : null,
             });
             return;
           }
@@ -289,6 +290,7 @@ export function TransactionsContainer({
               plannedAmount: selected.plannedAmount ?? selected.displayAmount,
               accountId: selected.accountId,
               divided: selected.isDivided,
+              settlementNote: selected.settlementNote,
             });
             return;
           }

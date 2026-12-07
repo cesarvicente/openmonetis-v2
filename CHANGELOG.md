@@ -34,6 +34,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - **Atrasados:** receitas, despesas e faturas em aberto de meses anteriores aparecem também no mês atual,
   destacadas, sem duplicar registros nem somar nos totais. Contas a pagar do mês atual também mostram
   as contas vencidas em meses anteriores que continuam sem pagamento.
+- Pagar ou receber menos que o previsto ganha a opção **Considerar como desconto**, para pagamentos
+  antecipados: a lista mostra “Desconto de R$ X” em vez de “Valor ajustado”.
+- **Observações do pagamento** na tela de baixa, separadas das observações do lançamento. Aparecem nos
+  detalhes do lançamento pago, ficam guardadas ao desfazer a baixa e voltam preenchidas no próximo
+  pagamento. Pagamentos parciais também guardam as suas. Migration
+  `0033_settlement_discount_and_note.sql`.
 - **Pagamento parcial** de receitas e despesas fora do cartão: cada entrada vira um lançamento vinculado e
   o restante continua em aberto. Também vale para ocorrências recorrentes.
 - Receber mais que o reembolso pergunta se a sobra vira receita ou é descontada do próximo. Pagar ou
