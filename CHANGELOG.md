@@ -34,6 +34,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - **Atrasados:** receitas, despesas e faturas em aberto de meses anteriores aparecem também no mês atual,
   destacadas, sem duplicar registros nem somar nos totais. Contas a pagar do mês atual também mostram
   as contas vencidas em meses anteriores que continuam sem pagamento.
+- Lançamentos com "Efetivar automaticamente" ainda em aberto mostram a tag **Pagamento programado**
+  (ou Recebimento programado), com a dica "Lançamento irá efetivar automaticamente".
+- Botão de **Situação** ao lado de Exportar, em Lançamentos: alterna entre Todos, Pagos / recebidos e Em
+  aberto.
 - Pagar ou receber menos que o previsto ganha a opção **Considerar como desconto**, para pagamentos
   antecipados: a lista mostra “Desconto de R$ X” em vez de “Valor ajustado”.
 - **Observações do pagamento** na tela de baixa, separadas das observações do lançamento. Aparecem nos

@@ -551,6 +551,19 @@ export function getTransactionRemovalWarnings(
   return warnings;
 }
 
+export const settlementToggleLabels = {
+  all: "Todos",
+  paid: "Pagos / recebidos",
+  unpaid: "Em aberto",
+} as const;
+
+/** Next value of the "Situação" toggle: all, then paid / received, then pending. */
+export function getNextSettlementToggle(current: TransactionsSearch["settlement"]) {
+  if (current === "paid") return "unpaid";
+  if (current === "unpaid") return "all";
+  return "paid";
+}
+
 /** Label under an amount paid differently from the planned one. */
 export function getSettledAmountLabel(transaction: Pick<TransactionOutput, "settlementDiscount">) {
   return transaction.settlementDiscount
@@ -586,15 +599,18 @@ export function getReimbursementSurplusQuestion(input: {
 }
 
 type TransactionStatusTag = {
-  kind: "overdue" | "partial" | "partialParent" | "guaranteed" | "reimbursement";
+  kind: "overdue" | "partial" | "partialParent" | "guaranteed" | "reimbursement" | "scheduled";
   label: string;
   tone: "danger" | "info" | "muted" | "success" | "warning";
+  /** Shown when hovering the tag. */
+  tooltip?: string;
 };
 
 export function getTransactionStatusTags(
   transaction: Pick<
     TransactionOutput,
     | "allocation"
+    | "autoSettle"
     | "isGuaranteed"
     | "isOverdue"
     | "isSettled"
@@ -616,6 +632,14 @@ export function getTransactionStatusTags(
       tone: "muted",
     });
   if (transaction.isOverdue) tags.push({ kind: "overdue", label: "Atrasado", tone: "danger" });
+  // Once overdue, the automatic settlement did not happen and the tag would mislead.
+  if (transaction.autoSettle && transaction.isSettled === false && !transaction.isOverdue)
+    tags.push({
+      kind: "scheduled",
+      label: transaction.type === "income" ? "Recebimento programado" : "Pagamento programado",
+      tone: "info",
+      tooltip: "Lançamento irá efetivar automaticamente",
+    });
   if (transaction.parentTransactionId)
     tags.push({
       kind: "partial",

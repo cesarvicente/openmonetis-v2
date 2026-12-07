@@ -24,6 +24,7 @@ import { TransactionsPeriodNavigation } from "./transactions-period-navigation";
 import type { TransactionsScreenProps } from "./transactions-screen.types";
 import { createTransactionLabels, defaultCreateTypes } from "./transactions-screen-options";
 import { TransactionsSearchControls } from "./transactions-search-controls";
+import { TransactionsSettlementToggle } from "./transactions-settlement-toggle";
 import { TransactionsTable } from "./transactions-table";
 
 export type {
@@ -309,6 +310,12 @@ export function TransactionsScreen({
                   Importar extrato
                 </Link>
               </Button>
+            ) : null}
+            {!hiddenFilters.includes("settlement") ? (
+              <TransactionsSettlementToggle
+                onChange={setSettlementFilter}
+                value={settlementFilter}
+              />
             ) : null}
             {onExport ? (
               <TransactionsExportMenu
