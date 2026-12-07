@@ -32,7 +32,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   ele, só conta depois de recebido. O recebido abate a categoria no mês da despesa. Veja
   `docs/reimbursements.md`.
 - **Atrasados:** receitas, despesas e faturas em aberto de meses anteriores aparecem também no mês atual,
-  destacadas, sem duplicar registros nem somar nos totais.
+  destacadas, sem duplicar registros nem somar nos totais. Contas a pagar do mês atual também mostram
+  as contas vencidas em meses anteriores que continuam sem pagamento.
 - **Pagamento parcial** de receitas e despesas fora do cartão: cada entrada vira um lançamento vinculado e
   o restante continua em aberto. Também vale para ocorrências recorrentes.
 - Receber mais que o reembolso pergunta se a sobra vira receita ou é descontada do próximo. Pagar ou

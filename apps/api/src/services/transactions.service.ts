@@ -1468,11 +1468,11 @@ export function createTransactionsService(
       isDivided: query.isDivided,
     };
     const today = getCurrentDateInBrazil();
-    // Only the real current month brings what was left behind.
+    // Only the real current month brings what was left behind. Payables already read 13 months
+    // back by due date, so they keep what is still unpaid instead of loading it again.
     const includeOverdue =
       query.includeOverdue === true &&
       !accountStatement &&
-      !query.payables &&
       !query.dateStart &&
       !query.dateEnd &&
       period === currentPeriod();
@@ -1518,7 +1518,7 @@ export function createTransactionsService(
             periodEnd,
           )
         : Promise.resolve([]),
-      includeOverdue
+      includeOverdue && !query.payables
         ? listOverdueTransactionsBeforePeriod(
             userId,
             period,
@@ -1787,7 +1787,12 @@ export function createTransactionsService(
         ),
       };
       const isOverdue = isOverdueTransaction({ ...presented, today });
-      const isCarriedOver = includeOverdue && item.period < period;
+      const dueMonth = presented.dueDate?.slice(0, 7) ?? null;
+      const isCarriedOver =
+        includeOverdue &&
+        (query.payables
+          ? dueMonth !== null && dueMonth < period && dueMonth >= overdueFromPeriod
+          : item.period < period);
       return isCarriedOver && !isOverdue ? [] : [{ ...presented, isOverdue, isCarriedOver }];
     });
     const output = presentedTransactions.flatMap((item) =>
@@ -1808,7 +1813,8 @@ export function createTransactionsService(
           query.payables &&
           !query.dateStart &&
           !query.dateEnd &&
-          item.dueDate?.slice(0, 7) !== period
+          item.dueDate?.slice(0, 7) !== period &&
+          !item.isCarriedOver
         )
           return false;
         if (!accountStatement) return true;

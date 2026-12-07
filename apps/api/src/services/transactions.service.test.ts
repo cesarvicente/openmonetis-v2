@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { RecurringTransitionError } from "@openmonetis/domain/recurring-transactions";
 import { SettlementError } from "@openmonetis/domain/settlements";
-import { InsufficientTransferBalanceError } from "@openmonetis/domain/transactions";
+import {
+  addMonthsToPeriod,
+  InsufficientTransferBalanceError,
+} from "@openmonetis/domain/transactions";
 import { getCurrentPeriodInBrazil } from "@openmonetis/shared/date-time";
 import {
   ExportTransactionsQuerySchema,
@@ -3458,4 +3461,68 @@ test("the current month also lists what is still pending from previous months, o
   assert.equal((await list({ period: "2026-01", includeOverdue: "true" })).items.length, 0);
   assert.equal((await list({ period: currentPeriodValue })).items.length, 0);
   assert.equal(requested.length, 1);
+});
+
+test("payables of the current month also list unpaid bills due in previous months", async () => {
+  const currentPeriodValue = getCurrentPeriodInBrazil();
+  const previousPeriod = addMonthsToPeriod(currentPeriodValue, -1);
+  const dueIn = (period: string) => new Date(`${period}-10T00:00:00.000Z`);
+  const bill = (id: string, name: string, period: string, isSettled: boolean) =>
+    transactionFixture({
+      id,
+      name,
+      isSettled,
+      period,
+      paymentMethod: "pix",
+      purchaseDate: dueIn(period),
+      dueDate: dueIn(period),
+    });
+  const service = createTransactionsService(
+    new Proxy(
+      {
+        listTransactionsByDueDateRange: async () => [
+          bill(
+            "c2000000-0000-4000-8000-000000000001",
+            "Empréstimo atrasado",
+            previousPeriod,
+            false,
+          ),
+          bill("c2000000-0000-4000-8000-000000000002", "Já pago", previousPeriod, true),
+          bill("c2000000-0000-4000-8000-000000000003", "Antiga demais", "2000-01", false),
+          bill("c2000000-0000-4000-8000-000000000004", "Do mês", currentPeriodValue, false),
+        ],
+        listRecurringRulesForPeriod: async () => [],
+        listRecurringSplitsForUser: async () => [],
+        listRecurringOccurrencesForUser: async () => [],
+        listTransactionSplitsForUser: async () => [],
+        listTransactionIdsWithAttachmentsForUser: async () => [],
+        listInstallmentSeriesAmountsForUser: async () => [],
+      },
+      {
+        get(target, property) {
+          if (property in target) return target[property as keyof typeof target];
+          return async () => {
+            throw new Error(`Unexpected dependency call: ${String(property)}`);
+          };
+        },
+      },
+    ) as unknown as TransactionsServiceDependencies,
+    { cleanupOrphans: async () => ({ deletedCount: 0 }) },
+  );
+  const list = async (query: Record<string, string>) =>
+    (
+      await service.listTransactions(
+        userId,
+        ListTransactionsQuerySchema.parse({ payables: "true", sort: "dueDate", ...query }),
+      )
+    ).items.map(({ name, isCarriedOver }) => ({ name, isCarriedOver }));
+
+  assert.deepEqual(await list({ period: currentPeriodValue, includeOverdue: "true" }), [
+    { name: "Empréstimo atrasado", isCarriedOver: true },
+    { name: "Do mês", isCarriedOver: false },
+  ]);
+  assert.deepEqual(await list({ period: previousPeriod, includeOverdue: "true" }), [
+    { name: "Empréstimo atrasado", isCarriedOver: false },
+    { name: "Já pago", isCarriedOver: false },
+  ]);
 });
