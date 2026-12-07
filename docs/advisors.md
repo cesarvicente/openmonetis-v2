@@ -26,8 +26,12 @@ consultor. Chaves de API ignoram o cookie.
 ## O que o consultor não faz na conta do cliente
 
 Rotas com `requireSession` recusam com `403 advisor_not_allowed`: Ajustes de segurança e exclusão de
-dados (`/settings`), chaves de API, tokens do Companion e Painel admin. Na web, Ajustes mostra apenas
-Preferências e Regras de vencimento enquanto a conta de um cliente está aberta. Login, senha e passkeys
+dados (`/settings`), chaves de API e Painel admin. Na web, Ajustes mostra apenas Preferências, Regras
+de vencimento e Companion enquanto a conta de um cliente está aberta.
+
+O consultor pode conectar e desconectar aparelhos do Companion do cliente (`/device-tokens` usa
+`requireWebSession`): o aparelho pertence à conta do cliente e continua conectado se a consultoria
+terminar. O cliente vê e desconecta os aparelhos em Ajustes › Companion. Login, senha e passkeys
 (`/api/auth/*`) são sempre do consultor.
 
 ## Contratos

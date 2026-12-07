@@ -475,8 +475,9 @@ app.use("/device-tokens", privateCache);
 app.use("/device-tokens/*", privateCache);
 app.use("/device-tokens", requireAuth);
 app.use("/device-tokens/*", requireAuth);
-app.use("/device-tokens", requireSession);
-app.use("/device-tokens/*", requireSession);
+// An advisor may connect the client's phone; the device then belongs to the client's account.
+app.use("/device-tokens", requireWebSession);
+app.use("/device-tokens/*", requireWebSession);
 app.use(
   "/device-tokens",
   createMutationRateLimit({

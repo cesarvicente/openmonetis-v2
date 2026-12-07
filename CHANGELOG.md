@@ -24,8 +24,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - **Consultoria:** um consultor gerencia a conta de outra pessoa pela própria sessão e troca de conta
   pelo menu da foto, sem refazer o login e sem aviso fixo no topo das telas. O administrador cria o vínculo no Painel admin; o cliente vê e
-  remove o acesso em Ajustes › Consultoria. Segurança, chaves de acesso e exclusão de dados continuam só
-  com a dona da conta. Veja `docs/advisors.md`.
+  remove o acesso em Ajustes › Consultoria. O consultor também conecta o Companion do cliente.
+  Segurança, chaves de API e exclusão de dados continuam só com a dona da conta. Veja
+  `docs/advisors.md`.
 - **Reembolsos:** despesa em nome de outra pessoa, ou dividida com ela, cria uma receita de reembolso
   vinculada e travada, por pessoa, parcela e ocorrência. Excluir a despesa exclui o reembolso e recalcula
   o saldo. "Reembolso garantido" faz o valor pendente contar em previsões, orçamentos e categoria; sem

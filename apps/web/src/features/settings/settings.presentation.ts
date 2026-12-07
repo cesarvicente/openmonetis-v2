@@ -12,7 +12,11 @@ export const settingsTabs = [
 export type SettingsTab = (typeof settingsTabs)[number];
 
 /** Tabs about the account's data; the others belong to the signed-in person. */
-export const advisorSettingsTabs: readonly SettingsTab[] = ["preferences", "due-date-rules"];
+export const advisorSettingsTabs: readonly SettingsTab[] = [
+  "preferences",
+  "due-date-rules",
+  "companion",
+];
 type SettingsSearch = { tab?: SettingsTab };
 
 export function validateSettingsSearch(search: Record<string, unknown>): SettingsSearch {
