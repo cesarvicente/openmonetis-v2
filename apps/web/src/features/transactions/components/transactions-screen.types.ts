@@ -4,6 +4,7 @@ import type { CategoryOutput } from "@openmonetis/validators/categories";
 import type { PersonOutput } from "@openmonetis/validators/people";
 import type {
   ExportTransactionsQuery,
+  PaginatedTransactionsOutput,
   RecurringOccurrenceActionInput,
   TransactionActionScope,
   TransactionCardInvoiceOutput,
@@ -34,6 +35,7 @@ export type TransactionsScreenProps = {
   pendingSettlementKey: string | null;
   pageCount: number;
   totalItems: number;
+  listSummary?: PaginatedTransactionsOutput["summary"];
   onRetry: () => void;
   isUpdating?: boolean;
   onPeriodChange?: (period: string) => void;

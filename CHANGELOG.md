@@ -17,6 +17,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Adicionado
 
+- **Total do filtro** nas telas de lançamentos (geral, conta, cartão, pessoa, categoria e demais): uma
+  barra acima da lista soma receitas, despesas e saldo de tudo que o filtro mostra, em todas as páginas,
+  incluindo compras de cartão agrupadas e faturas atrasadas. A listagem devolve o novo campo `summary`.
 - Categoria padrão **Cuidados Pessoais**, com Salão e Barbearia, Cosméticos e Perfumaria, Estética e
   Higiene. Contas existentes recebem a categoria, e Higiene sai de Saúde levando seus lançamentos.
 - Teste de proteção (`pnpm test:totals-exclusions:integration`, também na CI): lança dados que devem ser

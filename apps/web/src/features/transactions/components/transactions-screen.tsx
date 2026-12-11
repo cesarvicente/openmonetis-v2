@@ -18,6 +18,7 @@ import { TransactionsCreateActions } from "./transactions-create-actions";
 import { TransactionsDialogs } from "./transactions-dialogs";
 import { TransactionsExportMenu } from "./transactions-export-menu";
 import { TransactionsFilters } from "./transactions-filters";
+import { TransactionsListSummary } from "./transactions-list-summary";
 import { TransactionsLoading } from "./transactions-loading";
 import { TransactionsMobileList } from "./transactions-mobile-list";
 import { TransactionsPeriodNavigation } from "./transactions-period-navigation";
@@ -48,6 +49,7 @@ export function TransactionsScreen({
   pendingSettlementKey,
   pageCount,
   totalItems,
+  listSummary,
   onRetry,
   isUpdating,
   onPeriodChange,
@@ -399,6 +401,9 @@ export function TransactionsScreen({
         <span role="status" className="text-muted-foreground text-xs">
           Atualizando resultados…
         </span>
+      ) : null}
+      {!isLoading && !hasLoadError && listSummary && (totalItems > 0 || cardInvoices.length > 0) ? (
+        <TransactionsListSummary summary={listSummary} totalItems={totalItems} />
       ) : null}
       {isLoading ? <TransactionsLoading /> : null}
       {hasLoadError ? (

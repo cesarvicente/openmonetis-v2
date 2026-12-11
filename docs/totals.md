@@ -24,7 +24,9 @@ recorrências, relatório de etiquetas e painel de cada pessoa.
 
 Telas que listam itens um a um mostram tudo: lançamentos, extrato e saldo da própria conta, faturas,
 contas a pagar, reembolsos por pessoa, notificações, metas (que leem a conta vinculada de propósito) e as
-listas dos widgets de parcelas e recorrências.
+listas dos widgets de parcelas e recorrências. O totalizador da lista de lançamentos (`summary`) soma
+exatamente o que o filtro mostra, em todas as páginas, então também inclui esses lançamentos; deixa
+de fora apenas transferências, ajustes de saldo e pagamentos de fatura, como a soma da seleção.
 
 ## Teste de proteção
 

@@ -1611,6 +1611,10 @@ test("card invoice grouping replaces card purchases with one summary per card", 
   ]);
   assert.equal(ungrouped.total, 3);
   assert.deepEqual(ungrouped.cardInvoices, []);
+  // The summary covers every listed entry, card purchases included, whatever the grouping.
+  const expectedSummary = { inflow: 0, outflow: 200.05, balance: -200.05, neutralCount: 0 };
+  assert.deepEqual(grouped.summary, expectedSummary);
+  assert.deepEqual(ungrouped.summary, expectedSummary);
 });
 
 test("account statement lists a paid boleto in its payment month while transactions keep the due month", async () => {

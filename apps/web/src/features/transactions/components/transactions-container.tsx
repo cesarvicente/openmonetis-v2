@@ -390,6 +390,7 @@ export function TransactionsContainer({
         )}
         defaultPageSize={defaultPageSize}
         totalItems={transactionsQuery.data?.total ?? 0}
+        listSummary={transactionsQuery.data?.summary}
         period={selectedPeriod}
         search={search}
         allowCreate={scope?.allowCreate}

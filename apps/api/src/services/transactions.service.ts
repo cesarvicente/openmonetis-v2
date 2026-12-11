@@ -68,6 +68,7 @@ import {
   projectTransactionAllocations,
   resolveEditedTransactionPeriod,
   splitAmountIntoInstallments,
+  summarizeTransactionSelection,
   toDisplayAmount,
 } from "@openmonetis/domain/transactions";
 import {
@@ -1954,6 +1955,18 @@ export function createTransactionsService(
       else groups.set(key, [item]);
     }
     const start = (query.page - 1) * query.pageSize;
+    const { selectedCount: _count, ...summary } = summarizeTransactionSelection([
+      ...filtered.map((item) => ({
+        amount: item.allocation?.amount ?? item.amount,
+        origin: item.origin,
+        type: item.type,
+      })),
+      ...overdueInvoices.map((invoice) => ({
+        amount: -invoice.remainingAmount,
+        origin: "regular" as const,
+        type: "expense" as const,
+      })),
+    ]);
 
     return {
       items: (paginate
@@ -1964,6 +1977,7 @@ export function createTransactionsService(
       total: groups.size,
       page: query.page,
       pageSize: query.pageSize,
+      summary,
     };
   }
 

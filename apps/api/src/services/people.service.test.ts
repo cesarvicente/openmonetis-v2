@@ -126,7 +126,14 @@ test("financial summary uses the person's allocation instead of the full transac
                 } as TransactionOutput,
               ]
             : [];
-        return { items, cardInvoices: [], total: items.length, page: 1, pageSize: 100 };
+        return {
+          items,
+          cardInvoices: [],
+          total: items.length,
+          page: 1,
+          pageSize: 100,
+          summary: { inflow: 0, outflow: 0, balance: 0, neutralCount: 0 },
+        };
       },
     },
   );

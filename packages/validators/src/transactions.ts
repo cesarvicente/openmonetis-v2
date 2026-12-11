@@ -933,6 +933,17 @@ export const PaginatedTransactionsOutputSchema = z
     total: z.number().int().nonnegative(),
     page: z.number().int().positive(),
     pageSize: z.number().int().positive(),
+    summary: z
+      .object({
+        inflow: z.number().nonnegative(),
+        outflow: z.number().nonnegative(),
+        balance: z.number(),
+        neutralCount: z.number().int().nonnegative(),
+      })
+      .openapi("TransactionsListSummary", {
+        description:
+          "Totals of every listed entry and card invoice across all pages. Transfers, balance adjustments and invoice payments are counted in neutralCount and left out of the sums.",
+      }),
   })
   .openapi("PaginatedTransactions");
 
